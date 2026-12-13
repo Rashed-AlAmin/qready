@@ -57,6 +57,10 @@ def scan_text(text: str, rel: str, language: str, rules, kind: str) -> list[Find
     """Regex rules for any non-Python file (and for Python string rules)."""
     lines = text.split("\n")
     clean = strip_comments(text, language)
+    if language == "go":
+        clean = resolve_go_aliases(clean)
+    elif language in ("java", "kotlin"):
+        clean = resolve_java_constants(clean)
     return _regex_findings(clean, lines, rel, language, [r for r in rules if r.pattern is not None and not r.calls], kind)
 
 
@@ -87,6 +91,32 @@ def _regex_findings(clean, lines, rel, language, rules, kind, func_of=None):
             f.function = func_of(lineno) if func_of else (enclosing_function(lines, lineno, language) if kind == "code" else "<config>")
             out.append(f)
     return out
+
+
+GO_IMPORT_ALIAS = re.compile(r'^\s*(?:import\s+)?([A-Za-z_]\w*)\s+"((?:crypto|golang\.org/x/crypto)(?:/[\w.]+)+|crypto)"', re.M)
+JAVA_CONST = re.compile(r'\b(?:static\s+final|final\s+static|final|const\s+val|val)\s+(?:String\s+)?([A-Za-z_]\w*)\s*(?::\s*String\s*)?=\s*"([^"\n]*)"')
+
+
+def resolve_go_aliases(clean: str) -> str:
+    """`crsa "crypto/rsa"` then `crsa.GenerateKey` -> `rsa.GenerateKey`, so the normal rules apply.
+
+    Only crypto import paths are rewritten. Newlines are untouched, so line numbers stay right.
+    """
+    for m in GO_IMPORT_ALIAS.finditer(clean):
+        alias, pkg = m.group(1), m.group(2).rsplit("/", 1)[-1]
+        if alias in ("_", pkg):
+            continue
+        clean = re.sub(r"(?<![\w.])" + re.escape(alias) + r"\.", pkg + ".", clean)
+    return clean
+
+
+def resolve_java_constants(clean: str) -> str:
+    """`static final String ALG = "RSA"` then `getInstance(ALG)` -> `getInstance("RSA")` (same file only)."""
+    consts = {m.group(1): m.group(2) for m in JAVA_CONST.finditer(clean)}
+    if not consts:
+        return clean
+    pat = re.compile(r"(\.getInstance\s*\(\s*)([A-Za-z_]\w*)(\s*[,)])")
+    return pat.sub(lambda m: f'{m.group(1)}"{consts[m.group(2)]}"{m.group(3)}' if m.group(2) in consts else m.group(0), clean)
 
 
 # ---------------------------------------------------------------- Python (AST)
