@@ -39,3 +39,14 @@
   pattern: '[''"]@noble/post-quantum[^''"]*[''"]|\b(ml_kem(512|768|1024)|ml_dsa(44|65|87))\b'
   algorithm: PQ-other
   description: noble post-quantum library
+- id: js-sign-verify
+  languages: [javascript, typescript]
+  pattern: '\bcreate(?:Sign|Verify)\s*\(\s*[''"](RSA-SHA1|RSA-MD5|RSA-SHA(?:224|256|384|512)|sha(?:1|224|256|384|512)WithRSAEncryption|ecdsa-with-SHA(?:1|224|256|384|512)|DSA[\w-]*)[''"]'
+  algorithm_group: 1
+  algorithm_prefix_map: {RSA-SHA1: SHA1-signature, RSA-MD5: MD5-signature, RSA-SHA: RSA-signature, sha1WithRSA: SHA1-signature, sha2: RSA-signature, sha3: RSA-signature, sha5: RSA-signature, ecdsa-with-SHA1: SHA1-signature, ecdsa-with: ECDSA, DSA: DSA}
+  description: Node crypto createSign/createVerify with an algorithm that names RSA, ECDSA or DSA
+- id: js-rsa-encrypt
+  languages: [javascript, typescript]
+  pattern: '\bcrypto\.(publicEncrypt|privateDecrypt|privateEncrypt|publicDecrypt)\s*\('
+  algorithm: RSA
+  description: Node crypto RSA encryption (these calls only work with RSA keys)

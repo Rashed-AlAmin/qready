@@ -28,6 +28,7 @@ ALGORITHMS = {
     "MD4": ("hash", LEGACY_WEAK),
     "SHA-1": ("hash", LEGACY_WEAK),
     "SHA1-signature": ("signature", LEGACY_WEAK),
+    "MD5-signature": ("signature", LEGACY_WEAK),
     "3DES": ("block-cipher", LEGACY_WEAK),
     "DES": ("block-cipher", LEGACY_WEAK),
     "RC4": ("stream-cipher", LEGACY_WEAK),
