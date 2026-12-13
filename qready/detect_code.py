@@ -192,12 +192,15 @@ def scan_python(text: str, rel: str, rules) -> list[Finding]:
             name = v.dotted(node)
             if not name:
                 continue
+            parent = v.parents.get(id(node))
+            is_call = isinstance(parent, ast.Call) and parent.func is node
             for rule, target in simple:
+                if rule.call_only and not is_call:
+                    continue
                 if _suffix_match(name, target):
                     f = _make(rule, rule.algorithm_for(call_name=name), rel, node.lineno, "python", lines, "python-ast")
                     f.function = func_of(node.lineno)
-                    parent = v.parents.get(id(node))
-                    if isinstance(parent, ast.Call) and parent.func is node:
+                    if is_call:
                         f.usedforsecurity_false = _has_usedforsecurity_false(parent)
                     out.append(f)
                     break

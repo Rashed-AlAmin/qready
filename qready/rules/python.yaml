@@ -66,6 +66,7 @@
 - id: py-tls-default
   languages: [python]
   calls: [ssl.create_default_context, ssl.SSLContext]
+  call_only: true
   algorithm: TLS-library-default
   agility: delegated
   interop: true

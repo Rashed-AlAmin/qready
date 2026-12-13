@@ -1,5 +1,6 @@
 """Docstring that mentions "RS256", "ES256", hashlib.md5 and rsa.generate_private_key."""
 import hashlib
+from ssl import SSLContext
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -24,3 +25,7 @@ def md5(x):
 
 
 md5("a local function named md5 is not hashlib.md5")
+
+
+def fetch(url, ssl_context: SSLContext | None = None):
+    return url
