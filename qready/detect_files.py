@@ -74,6 +74,9 @@ def scan_key_file(data: bytes, rel: str) -> list[Finding]:
                 sig = cert.signature_hash_algorithm
                 if sig is not None and sig.name in ("sha1", "md5"):
                     out.append(_finding(rel, line, "SHA1-signature", None, f"Certificate signed with {sig.name.upper()}", "cert"))
+            elif label == "OPENSSH PRIVATE KEY":
+                alg, size = _key_info(serialization.load_ssh_private_key(block, password=None))
+                what = "OpenSSH private key"
             elif "PRIVATE KEY" in label:
                 alg, size = _key_info(serialization.load_pem_private_key(block, password=None))
                 what = "Private key"

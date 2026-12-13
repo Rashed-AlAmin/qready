@@ -46,6 +46,8 @@ def keydir(tmp_path_factory):
         (d / "ec_sha1.crt").write_bytes(_cert(eck, hashes.SHA256()).public_bytes(serialization.Encoding.PEM))
     (d / "ec.tmp").unlink()
     (d / "rsa.der").write_bytes(_cert(r1024, hashes.SHA256()).public_bytes(serialization.Encoding.DER))
+    (d / "id_ecdsa").write_bytes(eck.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.OpenSSH,
+                                                   serialization.NoEncryption()))
     ssh = edk.public_key().public_bytes(serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH)
     (d / "id_ed25519.pub").write_bytes(ssh + b" test@example\n")
     (d / "known_hosts").write_bytes(b"example.com " + r4096.public_key().public_bytes(
@@ -64,7 +66,7 @@ def test_key_types_and_sizes(keydir):
     got = sorted((f.file, f.algorithm, f.key_size) for f in r.findings)
     assert got == sorted([
         ("ec_sha1.crt", "ECDSA", 256), ("ec_sha1.crt", "SHA1-signature", None),
-        ("id_ed25519.pub", "Ed25519", 256), ("jwks.json", "Ed25519", None), ("jwks.json", "RSA", 4096),
+        ("id_ecdsa", "ECDSA", 256), ("id_ed25519.pub", "Ed25519", 256), ("jwks.json", "Ed25519", None), ("jwks.json", "RSA", 4096),
         ("known_hosts", "RSA", 4096), ("rsa.der", "RSA", 1024), ("rsa1024.pem", "RSA", 1024),
         ("rsa4096.key", "RSA", 4096),
     ])
