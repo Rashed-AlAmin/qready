@@ -106,6 +106,16 @@ def scan_key_file(data: bytes, rel: str) -> list[Finding]:
     return out
 
 
+def scan_embedded_pem(data: bytes, rel: str) -> list[Finding]:
+    """PEM keys/certs pasted into source or config (e.g. a Go raw string). Same parsing as key files."""
+    out = [f for f in scan_key_file(data, rel) if f.rule_id in ("keyfile-key", "keyfile-cert")]
+    for f in out:
+        f.rule_id = "embedded-pem"
+        f.snippet += " (embedded in source)"
+        f.agility_reason = "key material embedded in source"
+    return out
+
+
 def _scan_der(data: bytes, rel: str) -> list[Finding]:
     for loader, what in ((x509.load_der_x509_certificate, "Certificate public key"),
                          (lambda d: serialization.load_der_private_key(d, None), "Private key"),

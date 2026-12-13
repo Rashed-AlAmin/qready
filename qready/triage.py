@@ -162,7 +162,9 @@ def readiness_score(sites: list[DecisionSite], findings: list[Finding]) -> tuple
     legacy_sites = [s for s in sites if s.status == LEGACY_WEAK]
     weak_keys = {(f.file, f.line) for f in findings if f.owner == "first-party" and f.weak_key and f.status == SHOR_BROKEN}
     legacy = min(25.0, 5.0 * (len(legacy_sites) + len(weak_keys)))
-    pq_sites = {(f.file, f.function, f.algorithm) for f in findings if f.status == PQ_READY and f.owner == "first-party"}
+    # Credit only for explicit PQ choices; a runtime default that happens to be hybrid earns none.
+    pq_sites = {(f.file, f.function, f.algorithm) for f in findings
+                if f.status == PQ_READY and f.owner == "first-party" and f.algorithm != "TLS-default-hybrid"}
     pq_credit = min(15.0, 5.0 * len(pq_sites))
     raw = 100 - exposure - legacy + pq_credit
     score = int(round(max(0.0, min(100.0, raw))))

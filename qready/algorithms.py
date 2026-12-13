@@ -42,6 +42,8 @@ ALGORITHMS = {
     "X25519MLKEM768": ("kem", PQ_READY),
     "sntrup761x25519": ("kem", PQ_READY),
     "PQ-other": ("other", PQ_READY),
+    # Go >= 1.24 tls.Config with nil CurvePreferences: hybrid X25519MLKEM768 is in the default set
+    "TLS-default-hybrid": ("kem", PQ_READY),
 }
 
 NIST_SHOR = "NIST IR 8547: deprecated after 2030, disallowed after 2035"
@@ -58,6 +60,9 @@ NIST_NOTES = {
     "Blowfish": "Not a NIST-approved cipher; 64-bit block",
 }
 NIST_PQ = "NIST PQC standard or hybrid (FIPS 203/204/205): the migration target"
+GO_TLS_NOTE = ("Go 1.24+ enables X25519MLKEM768 by default when Config.CurvePreferences is nil "
+               "(https://go.dev/doc/go1.24, crypto/tls); GODEBUG tlsmlkem=0 turns it off. "
+               "Certificate signatures are still classical and are reported separately.")
 
 
 def lookup(name: str):
@@ -68,6 +73,8 @@ def lookup(name: str):
 
 
 def nist_note(algorithm: str, status: str, weak_key: bool = False) -> str:
+    if algorithm == "TLS-default-hybrid":
+        return GO_TLS_NOTE
     if status == PQ_READY:
         return NIST_PQ
     if algorithm in NIST_NOTES:
