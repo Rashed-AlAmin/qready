@@ -146,8 +146,8 @@ Real run on [jpadilla/pyjwt](https://github.com/jpadilla/pyjwt) at commit `0d231
 
 - Readiness score: 35/100 (higher is more quantum-ready)
 - Effort tier: XL (126.0 points over 32 decision sites). This is a triage, not an estimate of hours.
-- Findings: 278 total. By status: legacy-weak 2, shor-broken 276.
-- By owner: first-party 99, test 179. Only first-party findings count toward effort and score.
+- Findings: 277 total. By status: legacy-weak 2, shor-broken 275.
+- By owner: first-party 96, test 181. Only first-party findings count toward effort and score.
 
 | Part | Value |
 |---|---|
@@ -173,18 +173,36 @@ comes with the tooling to measure it:
 
 1. `qready sample` picks random first-party findings, stratified by language and status, with 7 lines of code each.
    The sheet shows the claimed algorithm but hides the tool's role/owner verdicts, so the labeller is not nudged.
+   The verdicts go to a separate answer-key file in `work/labelling-keys/` (git-ignored), never next to the sheet.
 2. A person marks each row: is the algorithm right (`Y`/`N`), and is the use security-relevant?
 3. `qready precision` reports precision overall, per language, per status and per rule, with 95% Wilson intervals.
 
 Recall is only checked against the test fixtures, not against real code.
 
-## Limits (by design in v1)
+## Known limitations
 
 - **Source code only.** Live TLS/SSH endpoints are not scanned. For that, see [pqcscan](https://github.com/anvilsecure/pqcscan).
 - Pattern and AST matching, not data-flow analysis. A finding means the code names the algorithm, not that the path runs.
+  An algorithm chosen at run time (`Signature.getInstance(config.alg)`, `jwt.encode(..., algorithm=settings.ALG)`) is not found.
+- Name resolution is shallow:
+  - Go: aliased imports of `crypto/...` and `golang.org/x/crypto/...` are resolved (`crsa "crypto/rsa"`); other wrapper packages are not.
+  - Java/Kotlin: `getInstance(ALG)` is resolved only when `ALG` is a string constant in the same file.
+  - Node: `createSign('RSA-SHA256')` is found; `createSign('SHA256')` is not, because the algorithm then depends on the key.
+- Algorithm names inside strings count only when the string looks like a value (`"RS256"`, `"ssh-ed25519,rsa-sha2-512"`).
+  A sentence such as `"we moved from ssh-rsa to ed25519"` is skipped. The test is "contains a plain lower-case word",
+  so an odd value written as words can be missed.
+- PEM keys and certificates pasted into source files are found when the `-----BEGIN ...-----` / `-----END ...-----`
+  markers are present. Their bodies are redacted from all output. Keys stored as bare base64 or hex are not found.
+- **Go TLS defaults**: a `tls.Config{...}` literal in a module whose `go.mod` says `go 1.24` or later is reported as
+  `pq-ready` (`TLS-default-hybrid`). Go 1.24 enables X25519MLKEM768 by default when `Config.CurvePreferences` is nil
+  (https://go.dev/doc/go1.24, crypto/tls). This does not apply when `go.mod` sets `tlsmlkem=0`, when the file sets
+  `CurvePreferences`, or when there is no `go` directive. It earns no PQ credit in the score: nobody chose it.
+- **Python TLS defaults**: `ssl.create_default_context()` is reported as a classical library default. Whether it negotiates
+  a hybrid group depends on the OpenSSL that Python links against, which the source code does not show.
 - Python type hints count as use (e.g. `key: RSAPrivateKey`). Decision-site grouping absorbs most of the repeat counts.
 - Files over 1 MB, binaries, `.git`, and docs (`.md`, `.rst`, `.txt`) are skipped.
 - Owner, role, agility and persistence are keyword and path heuristics. Each one prints its reason so you can check it.
+  Agility is about the algorithm choice: a key size read from config does not make a hard-coded RSA call "configurable".
 - No automatic fixes.
 
 ## Tests
