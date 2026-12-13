@@ -2,12 +2,14 @@
 # "all" = every code language plus config files. "config" = yaml/toml/json/conf/ini.
 - id: jwt-alg-rsa
   languages: [all]
+  value_check: true
   pattern: '[''"`](RS|PS)(256|384|512)[''"`]'
   algorithm: RSA-signature
   interop: true
   description: JWT/JOSE RSA signature algorithm name in a string
 - id: jwt-alg-ec
   languages: [all]
+  value_check: true
   pattern: '[''"`](ES(256K?|384|512)|EdDSA)[''"`]'
   algorithm_group: 1
   algorithm_prefix_map: {ES: ECDSA, EdDSA: EdDSA}
@@ -15,6 +17,7 @@
   description: JWT/JOSE ECDSA or EdDSA algorithm name in a string
 - id: config-jwt-alg
   languages: [config]
+  value_check: true
   pattern: '\b(alg|algorithm|algorithms|signing_alg|signing_algorithm|signingAlgorithm|id_token_signing_alg_values_supported|jwt_algorithm)\b[\s"'':=\[\]-]*(RS|PS|ES)(256|384|512)\b'
   algorithm_group: 2
   algorithm_map: {RS: RSA-signature, PS: RSA-signature, ES: ECDSA}
@@ -22,12 +25,14 @@
   description: JWT signing algorithm set in config
 - id: tls-classical-suite
   languages: [all]
+  value_check: true
   pattern: '\b(ECDHE-(?:RSA|ECDSA)-[A-Z0-9-]+|TLS_ECDHE_(?:RSA|ECDSA)_WITH_\w+|DHE-RSA-[A-Z0-9-]+|TLS_DHE_RSA_WITH_\w+)\b'
   algorithm: TLS-classical-kex
   interop: true
   description: TLS 1.2 cipher suite with classical (EC)DHE key exchange
 - id: tls-legacy-suite
   languages: [all]
+  value_check: true
   pattern: '\b(DES-CBC3-SHA|ECDHE-RSA-DES-CBC3-SHA|EDH-RSA-DES-CBC3-SHA|DES-CBC-SHA|RC4-SHA|RC4-MD5|ECDHE-RSA-RC4-SHA|TLS_RSA_WITH_3DES_EDE_CBC_SHA|TLS_RSA_WITH_RC4_128_SHA)\b'
   algorithm_group: 1
   algorithm_prefix_map: {DES-CBC3: 3DES, ECDHE-RSA-DES: 3DES, EDH-RSA-DES: 3DES, DES-CBC-: DES, RC4: RC4, ECDHE-RSA-RC4: RC4, TLS_RSA_WITH_3DES: 3DES, TLS_RSA_WITH_RC4: RC4}
@@ -35,12 +40,14 @@
   description: TLS cipher suite with 3DES, DES or RC4
 - id: config-tls-groups
   languages: [config]
+  value_check: true
   pattern: '\b(?:ssl_ecdh_curve|ecdh_curve|ecdh-curve|curves|groups|Groups|curve_preferences|curvePreferences|ssl-default-bind-curves|ssl_conf_command\s+Groups)\b[^\n]*?\b(X25519|prime256v1|secp256r1|secp384r1|secp521r1|P-256|P-384|P-521|CurveP256|CurveP384)\b(?!MLKEM)'
   algorithm: TLS-classical-kex
   interop: true
   description: Classical TLS key-exchange group set in config
 - id: ssh-algorithm-name
   languages: [all]
+  value_check: true
   pattern: '(?<![\w-])(ssh-rsa|rsa-sha2-256|rsa-sha2-512|ssh-dss|ecdsa-sha2-nistp(?:256|384|521)|ssh-ed25519|curve25519-sha256(?:@libssh\.org)?|ecdh-sha2-nistp(?:256|384|521)|diffie-hellman-group[\w-]+)(?![\w-])'
   algorithm_group: 1
   algorithm_prefix_map: {ssh-rsa: RSA-signature, rsa-sha2: RSA-signature, ssh-dss: DSA, ecdsa-sha2: ECDSA, ssh-ed25519: Ed25519, curve25519: X25519, ecdh-sha2: ECDH, diffie-hellman: DH}
@@ -48,6 +55,7 @@
   description: SSH key or key-exchange algorithm name
 - id: ssh-host-key-file
   languages: [all]
+  value_check: true
   pattern: '\bssh_host_(rsa|ecdsa|ed25519|dsa)_key\b'
   algorithm_group: 1
   algorithm_map: {rsa: RSA-signature, ecdsa: ECDSA, ed25519: Ed25519, dsa: DSA}
@@ -55,6 +63,7 @@
   description: SSH host key file reference
 - id: pq-algorithm-name
   languages: [all]
+  value_check: true
   pattern: '(?<![\w-])(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024|X25519Kyber768Draft00|mlkem768x25519-sha256|sntrup761x25519-sha512(?:@openssh\.com)?|ML-KEM-(?:512|768|1024)|ML-DSA-(?:44|65|87)|SLH-DSA[\w-]*|MLKEM(?:512|768|1024)|Kyber(?:512|768|1024))(?![\w-])'
   algorithm_group: 1
   algorithm_prefix_map: {X25519MLKEM: X25519MLKEM768, SecP: X25519MLKEM768, X25519Kyber: X25519MLKEM768, mlkem768x25519: X25519MLKEM768, sntrup761: sntrup761x25519, ML-KEM: ML-KEM, MLKEM: ML-KEM, Kyber: ML-KEM, ML-DSA: ML-DSA, SLH-DSA: SLH-DSA}

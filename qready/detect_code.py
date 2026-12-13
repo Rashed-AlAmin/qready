@@ -14,7 +14,7 @@ import tokenize
 
 from . import algorithms
 from .model import Finding
-from .textutil import strip_comments
+from .textutil import config_value, looks_like_prose, span_at, string_spans, strip_comments
 
 FUNC_PATTERNS = {
     "go": re.compile(r"^func\s+(?:\([^)]*\)\s*)?(\w+)"),
@@ -66,11 +66,22 @@ def _regex_findings(clean, lines, rel, language, rules, kind, func_of=None):
     for ln in clean.split("\n"):
         starts.append(starts[-1] + len(ln) + 1)
     import bisect
+    spans = None
+    clean_lines = clean.split("\n")
     for rule in rules:
         if not rule.applies_to(language):
             continue
         for m in rule.pattern.finditer(clean):
             lineno = bisect.bisect_right(starts, m.start())
+            if rule.value_check:
+                if spans is None:
+                    spans = string_spans(clean, language)
+                sp = span_at(spans, (m.start() + m.end()) // 2)
+                if sp is not None:
+                    if looks_like_prose(clean[sp[0]:sp[1]]):
+                        continue  # algorithm name inside a sentence, e.g. "we moved from ssh-rsa to ed25519"
+                elif kind == "config" and looks_like_prose(config_value(clean_lines[lineno - 1])):
+                    continue
             alg = rule.algorithm_for(m)
             f = _make(rule, alg, rel, lineno, language, lines, "config" if kind == "config" else "code")
             f.function = func_of(lineno) if func_of else (enclosing_function(lines, lineno, language) if kind == "code" else "<config>")

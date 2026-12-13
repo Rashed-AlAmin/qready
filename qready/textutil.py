@@ -6,6 +6,8 @@ Comments are replaced by spaces; newlines are always kept, so line N stays line 
 
 from __future__ import annotations
 
+import re
+
 C_LIKE = {"go", "java", "kotlin", "javascript", "typescript", "c", "cpp", "rust", "csharp"}
 HASH_COMMENT = {"python", "yaml", "toml", "conf", "ini"}
 # Languages where '...' is a full string; elsewhere '...' is a short char literal (or a Rust lifetime).
@@ -107,3 +109,63 @@ def _strip_hash(text: str, language: str) -> str:
             k += 1
         out.append(line if cut is None else line[:cut] + " " * (len(line) - cut))
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------- string literals and prose
+
+def string_spans(clean: str, language: str) -> list[tuple[int, int]]:
+    """(start, end) offsets of string-literal *contents* in comment-stripped text.
+
+    Approximate, per language: double quotes everywhere; single quotes as full strings where the language
+    uses them so; backticks in Go/JS; triple quotes in Python. Unterminated strings stop at end of line.
+    """
+    spans = []
+    i, n = 0, len(clean)
+    singles = language in SINGLE_QUOTE_STRINGS
+    backtick = language in BACKTICK_STRINGS
+    while i < n:
+        ch = clean[i]
+        if language == "python" and clean.startswith(('"""', "'''"), i):
+            q = clean[i:i + 3]
+            j = clean.find(q, i + 3)
+            j = n if j == -1 else j
+            spans.append((i + 3, j))
+            i = j + 3
+        elif ch == '"' or (ch == "'" and singles) or (ch == "`" and backtick):
+            j = _end_of_string(clean, i, ch, multiline=(ch == "`"))
+            end = j - 1 if j > i + 1 and j <= n and clean[j - 1] == ch else j
+            spans.append((i + 1, end))
+            i = max(j, i + 1)
+        else:
+            i += 1
+    return spans
+
+
+def span_at(spans: list[tuple[int, int]], pos: int):
+    import bisect
+    k = bisect.bisect_right(spans, (pos, float("inf"))) - 1
+    if k >= 0 and spans[k][0] <= pos < spans[k][1]:
+        return spans[k]
+    return None
+
+
+_TOKEN_SPLIT = re.compile(r"[\s,:;|\[\]{}()=\"'`]+")
+_PROSE_WORD = re.compile(r"[a-z]{2,}")
+_NOT_PROSE = {"none", "true", "false", "auto", "default", "null", "yes", "no", "on", "off"}
+
+
+def looks_like_prose(value: str) -> bool:
+    """True if a value reads like a sentence rather than an algorithm name or a list of names.
+
+    Algorithm identifiers almost always carry a digit, a hyphen or capitals (RS256, ssh-rsa, X25519, EdDSA).
+    A plain lower-case word ("we", "moved", "from", "or") means the string is prose.
+    """
+    return any(_PROSE_WORD.fullmatch(t) and t not in _NOT_PROSE for t in _TOKEN_SPLIT.split(value))
+
+
+_CONFIG_KEY = re.compile(r"^\s*(?:-\s+)?[\w.\-/]+\s*[:=]?\s*")
+
+
+def config_value(line: str) -> str:
+    """The value part of an unquoted config line (`key: value`, `Key value`, `key = value`)."""
+    return _CONFIG_KEY.sub("", line, count=1).rstrip(" ;")

@@ -30,7 +30,8 @@ class Rule:
     status: str | None = None
     agility: str | None = None
     interop: bool = False
-    call_only: bool = False  # Python: match only when the name is called, not a type hint or reference
+    call_only: bool = False
+    value_check: bool = False  # drop matches whose string/config value reads like prose  # Python: match only when the name is called, not a type hint or reference
 
     def applies_to(self, language: str) -> bool:
         if language in self.languages:
@@ -95,5 +96,6 @@ def load_rules(rules_dir: Path = RULES_DIR, exclude: set | None = None) -> list[
                 agility=raw.get("agility"),
                 interop=bool(raw.get("interop", False)),
                 call_only=bool(raw.get("call_only", False)),
+                value_check=bool(raw.get("value_check", False)),
             ))
     return rules
