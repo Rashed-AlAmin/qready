@@ -22,11 +22,10 @@ NON_SECURITY_RE = re.compile(
 SECURITY_RE = re.compile(
     r"(passw|\bpwd\b|\bsign|signature|verif|hmac|token|jwt|\bcert|\bauth(?!or)|secret|credential|nonce|\bsalt|session|csrf|"
     r"private|\bkdf\b|pbkdf|crypt|\bmac\b|login|apikey|api_key)", re.I)
-CONFIG_RE = re.compile(r"(config|settings|options|opts\b|\bconf\b|os\.environ|getenv|environ\[|viper\.|flag\.|params\[|cfg\.)", re.I)
 PERSIST_RE = re.compile(
     r"(\bpem\b|pkcs ?#?(1|8|12)|marshal|serializ|public_bytes|private_bytes|to_pem|from_pem|load_pem|load_der|jwk|jwks|"
-    r"\bkid\b|known_hosts|authorized_keys|host.?key|x509|certificate|\bcsr\b|keystore|truststore|\.store|database|migration|"
-    r"write.?file|save|persist|export_key|exportkey|import_key|importkey)", re.I)
+    r"\bkid\b|known_hosts|authorized_keys|host.?key|x509|certificate|\bcsr\b|keystore|truststore|\.store\(|database|migration|"
+    r"write.?file|(?<![\w.])save\s*\(|\.save\w*\s*\(|(?<![\w.])persist\s*\(|\.persist\w*\s*\(|export_key|exportkey|import_key|importkey)", re.I)
 LONG_LIVED_RE = re.compile(r"(cert|x509|release|jwt|token|\bcsr\b|issu|ca\b|root|attest|sbom|provenance)", re.I)
 ROLE_PRIMITIVES = {"hash", "block-cipher", "stream-cipher"}
 
@@ -63,13 +62,15 @@ def triage_finding(f: Finding, lines: list[str], owner: str, owner_reason: str) 
     if f.source == "key-file":
         pass  # set by the key-file detector
     elif hint == "delegated":
-        f.agility, f.agility_reason = "delegated", "algorithm comes from the library/runtime default; fix = upgrade or configure it"
+        f.agility, f.agility_reason = "delegated", "algorithm comes from the library/runtime default; fix = upgrade or configure it."
+        if f.language == "python":
+            f.agility_reason += " The key exchange depends on the OpenSSL build Python links against; the source does not say which."
     elif f.source == "config":
         f.agility, f.agility_reason = "configurable", "algorithm is set in a config file"
-    elif CONFIG_RE.search(here):
-        f.agility, f.agility_reason = "configurable", f"line reads from config/settings: '{CONFIG_RE.search(here).group(0)}'"
     else:
-        f.agility, f.agility_reason = "hard-coded", "algorithm is named literally at the call site"
+        # Every code rule matches a literal algorithm name or an algorithm-specific API, so the algorithm
+        # choice itself is fixed in code. A config-driven parameter (key size, curve object) does not change that.
+        f.agility, f.agility_reason = "hard-coded", "algorithm is named literally at the call site (parameters may still come from config)"
 
     # Persistence / interop
     if f.source != "key-file":
