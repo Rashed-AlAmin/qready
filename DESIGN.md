@@ -332,6 +332,16 @@ Mutation ledger, round 2 [M]: each mutant below made exactly 1 test fail (87 tes
 M9 no prose filter; M10 no Go alias resolution; M11 no Java constant resolution; M12 no embedded-PEM scan; M13 no PEM redaction;
 M14 no go.mod check; M15 no EC dedupe; M16 PQ credit for the Go default.
 
+### Review round 2 (2026-12-14)
+- Regression fixed: the first prose filter judged an unquoted config line as a whole, so `bind :443 ssl crt /etc/x.pem ciphers ECDHE-...`
+  and `signing: {alg: RS256, kid: main}` were dropped. Config prose now = 2+ English function words within 4 tokens of the match.
+  Quoted strings keep the whole-string test (the string is the value).
+- One-line PEM with literal `\n` escapes (service-account JSON) and `"...\n" +` concatenation now parse and are redacted.
+  A first version also ate a base64 `+` at the start of a line; a flaky test exposed it, and a fixed unit test now covers it.
+- Cheap fixes: spaces inside JWT alg quotes, same-file JS string constants, `algorithm: RSA`-style config keys.
+- Mutation ledger round 3 [M], suite of 102: M17 config prose never (2 failed), M18 any neighbour word = prose (7), M19 no unescape (3),
+  M20 old seam regex (2), M21 no JS constants (1), M22 no stray-space (1), M23 key-file not preferred in dedupe (2).
+
 ### Demo numbers [M] (qready 0.1.0, 2026-12-14)
 - jpadilla/pyjwt @ `0d231bfe088fc9af9a102ad04533daa50cbb2ac5`: 277 findings (96 first-party, 181 test), 32 decision sites,
   126.0 points, tier XL, score 35 (after the review fixes; before them: 278 findings, 99 first-party, 179 test). pyjwt is a JWT library: RSA/ECC there is by design (rule 5 in section 7 keeps such repos out of the study).
