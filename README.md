@@ -187,12 +187,23 @@ Recall is only checked against the test fixtures, not against real code.
 - Name resolution is shallow:
   - Go: aliased imports of `crypto/...` and `golang.org/x/crypto/...` are resolved (`crsa "crypto/rsa"`); other wrapper packages are not.
   - Java/Kotlin: `getInstance(ALG)` is resolved only when `ALG` is a string constant in the same file.
+  - JavaScript/TypeScript: `generateKeyPairSync(KEY_TYPE)`, `createHash(HASH)` and similar are resolved when the
+    constant is a string `const`/`let`/`var` in the same file. Imported constants are not.
   - Node: `createSign('RSA-SHA256')` is found; `createSign('SHA256')` is not, because the algorithm then depends on the key.
-- Algorithm names inside strings count only when the string looks like a value (`"RS256"`, `"ssh-ed25519,rsa-sha2-512"`).
-  A sentence such as `"we moved from ssh-rsa to ed25519"` is skipped. The test is "contains a plain lower-case word",
-  so an odd value written as words can be missed.
-- PEM keys and certificates pasted into source files are found when the `-----BEGIN ...-----` / `-----END ...-----`
-  markers are present. Their bodies are redacted from all output. Keys stored as bare base64 or hex are not found.
+- Algorithm names inside strings count only when the string looks like a value (`"RS256"`, `" RS256 "`,
+  `"ssh-ed25519,rsa-sha2-512"`). A sentence such as `"we moved from ssh-rsa to ed25519"` is skipped. The test for a
+  quoted string is "contains a plain lower-case word", so a value string that also holds ordinary words is missed
+  (for example a whole config file embedded in one string).
+- In unquoted config files, a match is skipped only when two or more English function words ("we", "from", "to",
+  "use", ...) sit within 4 words of it. Directive keywords (`bind`, `ssl`, `crt`, `ciphers`, `alg:`) do not count, so
+  `bind :443 ssl crt /etc/x.pem ciphers ECDHE-RSA-...` and `signing: {alg: RS256, kid: main}` are found.
+- Config keys that name a key algorithm (`algorithm: RSA`, `keyAlgorithm: ECDSA`, `kty: EC`) are found. Other spellings,
+  or the value on a different line from its key, are not.
+- PEM keys and certificates pasted into source or config files are found when the `-----BEGIN ...-----` /
+  `-----END ...-----` markers are present: multi-line, one line with literal `\n` escapes (e.g. a cloud
+  service-account JSON `"private_key"`), or split across `"...\n" +` string concatenation. Their bodies are redacted
+  from all output. A block that does not parse is reported only when its header names the type (`BEGIN RSA PRIVATE KEY`).
+  Keys stored as bare base64 or hex are not found.
 - **Go TLS defaults**: a `tls.Config{...}` literal in a module whose `go.mod` says `go 1.24` or later is reported as
   `pq-ready` (`TLS-default-hybrid`). Go 1.24 enables X25519MLKEM768 by default when `Config.CurvePreferences` is nil
   (https://go.dev/doc/go1.24, crypto/tls). This does not apply when `go.mod` sets `tlsmlkem=0`, when the file sets
