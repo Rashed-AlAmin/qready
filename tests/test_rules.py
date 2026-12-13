@@ -11,7 +11,7 @@ from qready.rules import load_rules
 from qready.scanner import scan
 
 EXPECT = yaml.safe_load((FIXTURES / "expect.yaml").read_text())
-COMMENT = {".py": "# ", ".yaml": "# ", ".conf": "# ", "": "# ", ".go": "// ", ".java": "// ", ".kt": "// ",
+COMMENT = {".py": "# ", ".yaml": "# ", ".conf": "# ", ".cfg": "# ", "": "# ", ".go": "// ", ".java": "// ", ".kt": "// ",
            ".c": "// ", ".js": "// ", ".ts": "// ", ".rs": "// ", ".cs": "// "}
 
 

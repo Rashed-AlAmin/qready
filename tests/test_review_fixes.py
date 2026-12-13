@@ -199,3 +199,82 @@ def test_findings_json_has_no_absolute_root(tmp_path):
     r = _scan(tmp_path, {"a.go": "package a\nvar x = md5.New()\n"})
     doc = to_json(r)
     assert doc["root"] == tmp_path.name and str(tmp_path) not in json.dumps(doc)
+
+
+# ---- round 2, item 1: config prose is judged on the words next to the match, not the whole line
+
+def test_config_lines_with_other_words_still_found(tmp_path):
+    r = _scan(tmp_path, {
+        "haproxy.cfg": "frontend https\n    bind :443 ssl crt /etc/x.pem ciphers ECDHE-RSA-AES128-GCM-SHA256\n"
+                       "    bind :8443 ssl ciphers ECDHE-ECDSA-AES128-GCM-SHA256 alpn h2\n",
+        "app.yaml": "signing: {alg: RS256, kid: main}\n",
+    })
+    assert set(_hits(r)) == {("haproxy.cfg", 2, "TLS-classical-kex"), ("haproxy.cfg", 3, "TLS-classical-kex"),
+                             ("app.yaml", 1, "RSA-signature")}
+
+
+def test_config_prose_still_dropped(tmp_path):
+    r = _scan(tmp_path, {"notes.yaml": "note: we moved from ssh-rsa to ed25519\ndescription: we do not use ssh-rsa\n",
+                         "x.conf": "# comment\nbanner we migrated from ECDHE-RSA-AES128-GCM-SHA256 to the new suite\n"})
+    assert r.findings == [], _hits(r)
+
+
+# ---- round 2, item 2: one-line PEM with literal \n escapes
+
+def _pkcs8_one_line(bits=2048):
+    key = rsa.generate_private_key(public_exponent=65537, key_size=bits)
+    pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                            serialization.NoEncryption()).decode()
+    return pem, pem.replace("\n", "\\n")
+
+
+def test_service_account_json_private_key(tmp_path):
+    pem, one = _pkcs8_one_line()
+    sa = '{\n  "type": "service_account",\n  "private_key_id": "abc",\n  "private_key": "' + one + '",\n  "client_email": "x@y.iam"\n}\n'
+    r = _scan(tmp_path, {"sa.json": sa})
+    assert [(f.line, f.algorithm, f.key_size, f.rule_id) for f in r.findings] == [(4, "RSA", 2048, "embedded-pem")]
+    dumped = json.dumps(to_json(r))
+    assert pem.splitlines()[1] not in dumped and pem.splitlines()[1][:30] not in dumped
+
+
+def test_python_string_with_escaped_newlines(tmp_path):
+    pem, one = _pkcs8_one_line(1024)
+    r = _scan(tmp_path, {"k.py": 'KEY = "' + one + '"\n'})
+    assert [(f.line, f.algorithm, f.key_size, f.weak_key) for f in r.findings] == [(1, "RSA", 1024, True)]
+    assert pem.splitlines()[2] not in json.dumps(to_json(r))
+
+
+def test_java_concatenated_pem(tmp_path):
+    pem, _ = _pkcs8_one_line()
+    body = pem.strip().splitlines()
+    java = "class K {\n  static final String KEY =\n" + "".join(f'    "{l}\\n" +\n' for l in body[:-1]) + f'    "{body[-1]}";\n}}\n'
+    r = _scan(tmp_path, {"K.java": java})
+    assert [(f.algorithm, f.key_size) for f in r.findings] == [("RSA", 2048)]
+    assert body[1] not in json.dumps(to_json(r))
+
+
+# ---- round 2, item 3: cheap fixes
+
+def test_stray_whitespace_in_jwt_alg(tmp_path):
+    r = _scan(tmp_path, {"a.py": 'ALG = "RS256 "\nEC = " ES256"\n'})
+    assert set(_hits(r)) == {("a.py", 1, "RSA-signature"), ("a.py", 2, "ECDSA")}
+
+
+def test_js_algorithm_via_constant(tmp_path):
+    r = _scan(tmp_path, {"k.js": "const KEY_TYPE = 'rsa';\nconst HASH = 'md5';\nconst SAFE = 'sha256';\n"
+                                 "crypto.generateKeyPairSync(KEY_TYPE, {});\ncrypto.createHash(HASH);\ncrypto.createHash(SAFE);\n"})
+    assert set(_hits(r)) == {("k.js", 4, "RSA"), ("k.js", 5, "MD5")}
+
+
+def test_yaml_key_algorithm(tmp_path):
+    r = _scan(tmp_path, {"cert.yaml": "spec:\n  privateKey:\n    algorithm: RSA\n    size: 2048\n",
+                         "other.yaml": "hash:\n  algorithm: SHA256\n"})
+    assert _hits(r) == [("cert.yaml", 3, "RSA")]
+
+
+def test_unescape_keeps_base64_plus_at_line_start():
+    from qready.detect_files import _unescape_pem
+    one = "-----BEGIN PRIVATE KEY-----\\nMIIabc\\n+xyz/12\\n-----END PRIVATE KEY-----"
+    assert _unescape_pem(one).split("\n") == ["-----BEGIN PRIVATE KEY-----", "MIIabc", "+xyz/12", "-----END PRIVATE KEY-----"]
+    seam = '-----BEGIN PRIVATE KEY-----\\n" +\n    "+abc\\n" +\n    "-----END PRIVATE KEY-----'
+    assert _unescape_pem(seam).split("\n") == ["-----BEGIN PRIVATE KEY-----", "+abc", "-----END PRIVATE KEY-----"]

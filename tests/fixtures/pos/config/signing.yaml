@@ -1,0 +1,1 @@
+signing: {alg: RS256, kid: main}
