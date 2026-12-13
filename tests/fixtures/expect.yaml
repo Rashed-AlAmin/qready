@@ -1,0 +1,22 @@
+# Known-positive fixtures: file -> rule ids that MUST fire in it.
+# The gate test checks that every rule in qready/rules/*.yaml appears here at least once,
+# and that a commented-out copy of each file below yields zero findings (the matching negative).
+python/crypto_uses.py: [py-rsa-keygen, py-rsa-padding, py-ec-key, py-ecdsa, py-ecdh, py-ed25519, py-x25519, py-dh, py-dsa,
+  py-hash-md5, py-hash-sha1, py-legacy-cipher, py-tls-default, py-oqs, pq-algorithm-name, jwt-alg-rsa, jwt-alg-ec,
+  tls-classical-suite, tls-legacy-suite, ssh-algorithm-name, ssh-host-key-file]
+go/crypto_uses.go: [go-rsa, go-ecdsa, go-elliptic-curve, go-ecdh, go-ed25519, go-curve25519, go-x509-sigalg,
+  go-x509-legacy-sigalg, go-hash-legacy, go-legacy-cipher, go-dsa, go-tls-default, go-tls-classical-curve,
+  go-tls-pq-curve, go-ssh-keyalgo, go-jwt-signing-method, go-mlkem]
+java/CryptoUses.java: [java-rsa, java-ec, java-dh, java-eddsa-xdh, java-sig-rsa, java-sig-ecdsa, java-sig-legacy,
+  java-digest-legacy, java-cipher-legacy, java-bouncycastle, java-pq]
+java/Uses.kt: [java-rsa]
+c/crypto_uses.c: [c-openssl-rsa, c-openssl-pkey-id, c-openssl-ec, c-openssl-curve-nid, c-openssl-dh-dsa,
+  c-openssl-hash-legacy, c-openssl-cipher-legacy, c-libsodium, pq-algorithm-name]
+js/crypto_uses.js: [js-keypair, js-hash-legacy, js-ecdh-dh, js-webcrypto, js-cipher-legacy, js-forge-elliptic,
+  js-noble-pq, jwt-alg-rsa]
+js/uses.ts: [js-keypair]
+rust/crypto_uses.rs: [rust-rsa, rust-ec, rust-ring, rust-dalek, rust-hash-legacy, rust-pq]
+csharp/CryptoUses.cs: [cs-rsa, cs-ec, cs-legacy, cs-jwt-alg, cs-pq]
+config/app.yaml: [config-jwt-alg, tls-classical-suite, tls-legacy-suite, config-tls-groups]
+config/nginx.conf: [tls-classical-suite, tls-legacy-suite, config-tls-groups, pq-algorithm-name]
+config/sshd_config: [ssh-host-key-file, ssh-algorithm-name, pq-algorithm-name]

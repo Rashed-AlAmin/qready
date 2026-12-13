@@ -1,0 +1,6 @@
+# alg: RS256 was the old setting
+jwt:
+  alg: HS256
+tls:
+  ciphers: "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+description: "universal parsable persist"
