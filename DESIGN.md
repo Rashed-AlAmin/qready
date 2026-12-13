@@ -73,8 +73,10 @@ chosen for **security-critical infrastructure** (not "most starred").
   - Table 2 (digital signatures): ECDSA (>=112-bit), EdDSA (>=128-bit), RSA (>=112-bit): **"Deprecated after 2030", "Disallowed after 2035"**.
   - Table 4 (key establishment): finite-field DH/MQV, elliptic-curve DH/MQV, RSA (SP 800-56B), all >=112-bit:
     **"Deprecated after 2030", "Disallowed after 2035"**.
-  - Symmetric: NIST standards at the 112-bit level "will be disallowed in 2030" (this covers 3DES/TDEA [I: the PDF says "a few", it does
-    not name them in the line we read]).
+  - Symmetric: IR 8547 does not set the TDEA (3DES) dates. Those come from NIST SP 800-131A Rev. 2 (March 2019), Table 1:
+    three-key TDEA encryption "Disallowed after 2023", decryption legacy use only; two-key TDEA encryption already disallowed
+    [M: pdftotext of https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf, 2026-12-14]. An earlier draft of this
+    doc said 3DES was "disallowed in 2030" under IR 8547; that was wrong.
   - Footnote 4: SHA-1 "is currently deprecated for all remaining technical applications and will be disallowed for use in FIPS-validated
     cryptographic modules after 2030."
   - Federal deadline (OMB M-26-15): PQC key establishment by 31 Dec 2030, PQC signatures by 31 Dec 2031, TLS 1.3 support by 2 Jan 2030.
@@ -247,17 +249,17 @@ Precision (the headline number):
 | Regex false positives, especially MD5/SHA-1. | Role field, AST for Python, comment stripping, negative fixtures, published precision. |
 | Effort model is a guess. | Called "triage", formula published, frozen before the 50-repo run, checked against a blind human rating. |
 | A scan finds a real weakness (e.g. MD5 password hashing, hard-coded RSA-1024 key). | Do not publish it. Report privately via the project's SECURITY.md first; publish only after a fix or 90 days. |
-| Licence: Quantum Scan moved to PolyForm Shield. | Write our own code; do not copy rules or code from it. Our licence: Apache-2.0 or MIT (open decision). |
+| Licence: Quantum Scan moved to PolyForm Shield. | Write our own code; do not copy rules or code from it. Our licence: MIT. |
 | 7 GB RAM laptop. | One repo at a time, stream files, 1 MB file cap, shallow partial clones, no Docker/JVM. |
 | Numbers go stale. | Every number carries scan date, commit SHA, tool version. |
 | Python stdlib `ssl` cannot easily show the negotiated key-exchange group [I], so endpoint PQ checks would be weak. | Endpoints out of v1; point readers to pqcscan for that. |
 
 ---
 
-## 11. Open decisions
+## 11. Decisions taken
 1. **Angle**: effort triage + measured precision, not "first to scan N repos" (that claim is no longer true).
-2. **Endpoints in or out of v1?** Recommended: out (pqcscan and Quantum Scan already do it; Python `ssl` is weak there).
-3. **Name** (working name `qready`) and **licence** (Apache-2.0 or MIT).
+2. **Endpoints**: out of v1 (pqcscan and Quantum Scan already do it; Python `ssl` is weak there).
+3. **Name** `qready`, **licence** MIT.
 
 ---
 
@@ -287,7 +289,8 @@ Calls made while building, where this design was silent or had to bend. [M] = me
    `call_only` (used for `ssl.SSLContext`, after the pyjwt demo flagged a type hint). Decision-site grouping absorbs repeat counts.
 7. **Python strings**: string rules (JWT names, TLS suites, SSH names) run on Python source with comments and docstrings blanked.
 8. **Agility**: `delegated` only comes from rules marked so (Python `ssl.create_default_context()`/`SSLContext()`, Go `tls.Config{}` literals).
-   `configurable` = config file, or a config-ish word on the line (`config`, `settings`, `getenv`, ...). Otherwise `hard-coded`.
+   `configurable` = algorithm set in a config file. Code findings are `hard-coded`: every code rule matches a literal algorithm name or an
+   algorithm-specific API. (v0.1 also used config-ish words on the line; review found `key_size=settings.KEY_SIZE` made RSA "configurable". Removed.)
 9. **Dedupe**: one finding per (file, line, algorithm).
 10. **Dependencies** are CBOM library components only. I dropped a "PQ-capable library" flag because it would have been unverified claims.
 11. **Negative fixtures**: besides hand-written near-misses, every positive fixture is commented out at test time and must give zero findings.
@@ -296,7 +299,8 @@ Calls made while building, where this design was silent or had to bend. [M] = me
 13. **Docs files** (`.md`, `.rst`, `.txt` other than requirements) are not scanned, so CHANGELOG mentions never count.
 14. **Function names** outside Python come from a backward regex scan for a function header. Heuristic; `<module>` when nothing matches.
 15. **SARIF levels**: first-party `legacy-weak` + `security` = error; first-party `shor-broken` = warning; everything else = note.
-16. **Labelling sheet** shows the claimed algorithm (needed to judge it) and hides owner/role/agility/persistence (kept in `*.key.csv`).
+16. **Labelling sheet** shows the claimed algorithm (needed to judge it) and hides owner/role/agility/persistence. The answer key goes to
+    `work/labelling-keys/` (git-ignored); `qready sample` refuses to write it next to the sheet. The v0.1 key file was removed from git history.
 
 ### Mutation ledger [M] (break one thing, run the suite, restore)
 | # | Mutation | Suite result |
@@ -310,9 +314,27 @@ Calls made while building, where this design was silent or had to bend. [M] = me
 | M7 | Drop `\b` before `rsa.` in `go-rsa` | **0 failed (survived)**; fixed by adding `myrsa.PublicKey{}` near-miss, then 2 failed |
 | M8 | Drop `call_only` from the Python TLS rule | 2 failed |
 
+### Review round (2026-12-14): independent reviewer returned FIX-FIRST
+| Item | Outcome |
+|---|---|
+| Prose strings ranked as top findings (`"we moved from ssh-rsa to ed25519"`, `"Choose 'ES256'"`) | Fixed: rules in `common.yaml` carry `value_check`; a match inside a string (or an unquoted config value) is dropped when the value contains a plain lower-case word |
+| Go aliased import, Java constant, Node `createSign('RSA-SHA256')`, PEM in a source string | Fixed (all four). Residual limits listed in README "Known limitations" |
+| `key_size=settings.X` made RSA "configurable"; `saved_count` set persisted | Fixed (see decision 8; `save(`/`.save_x(` calls only) |
+| `tls.Config{}` in a go >= 1.24 module called Shor-broken | Fixed: verified on https://go.dev/doc/go1.24 [V 2026-12-14]; reported `pq-ready` (`TLS-default-hybrid`) unless `tlsmlkem=0` or `CurvePreferences`; no PQ credit. Python `ssl` only annotated (OpenSSL build unknown from source) |
+| 3DES "disallowed in 2030" | Fixed: SP 800-131A Rev. 2 Table 1, three-key TDEA encryption disallowed after 2023 [M: read from the PDF] |
+| `SHA256withDSA` / `MD5WithRSA` labels, EC+ECDSA double finding, absolute root in findings.json | Fixed |
+| Planning/person text in this doc; answer key next to the blind sheet | Fixed; key removed from history (local-only history, rewritten) |
+
+Found while fixing: the embedded-PEM test showed that the +/-3-line `context` copied key base64 into findings.json. PEM bodies are now
+redacted before snippets and context are built.
+
+Mutation ledger, round 2 [M]: each mutant below made exactly 1 test fail (87 tests at the time).
+M9 no prose filter; M10 no Go alias resolution; M11 no Java constant resolution; M12 no embedded-PEM scan; M13 no PEM redaction;
+M14 no go.mod check; M15 no EC dedupe; M16 PQ credit for the Go default.
+
 ### Demo numbers [M] (qready 0.1.0, 2026-12-14)
-- jpadilla/pyjwt @ `0d231bfe088fc9af9a102ad04533daa50cbb2ac5`: 278 findings (99 first-party, 179 test), 32 decision sites,
-  126.0 points, tier XL, score 35. pyjwt is a JWT library: RSA/ECC there is by design (rule 5 in section 7 keeps such repos out of the study).
+- jpadilla/pyjwt @ `0d231bfe088fc9af9a102ad04533daa50cbb2ac5`: 277 findings (96 first-party, 181 test), 32 decision sites,
+  126.0 points, tier XL, score 35 (after the review fixes; before them: 278 findings, 99 first-party, 179 test). pyjwt is a JWT library: RSA/ECC there is by design (rule 5 in section 7 keeps such repos out of the study).
 - pallets/markupsafe @ `4e111271b1494995708a9e878a10829b5e10c7ba`: 0 findings, score 100, tier S. A grep for md5/sha1/rsa/ecdsa/hashlib/cryptography
   over its .py/.c/.toml files found nothing either.
 - No precision figure exists. `labelling/pilot-pyjwt.csv` (50 rows) is waiting for hand labels.
