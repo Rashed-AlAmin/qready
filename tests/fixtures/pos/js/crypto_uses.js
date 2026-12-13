@@ -13,3 +13,5 @@ function keys(password, key, iv) {
   return [publicKey, h, ecdh, alg, c, kp, jwtOpts, ml_kem768];
 }
 const u = 'http://example.com/x'; const h2 = crypto.createHash('sha1');
+const signer = crypto.createSign('RSA-SHA256');
+const sealed = crypto.publicEncrypt(publicKey, Buffer.from('x'));

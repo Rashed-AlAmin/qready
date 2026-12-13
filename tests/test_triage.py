@@ -45,12 +45,13 @@ def test_only_first_party_scores():
 def test_agility_persistence_and_sites():
     r = scan(FIXTURES / "triage")
     sites = {s.function: s for s in r.sites}
-    assert sites["fromConfig"].findings[0].agility == "configurable" and sites["fromConfig"].points == 1.0
+    # key size comes from config, but the algorithm (RSA) is fixed in code: hard-coded
+    assert sites["fromConfig"].findings[0].agility == "hard-coded" and sites["fromConfig"].points == 2.0
     assert sites["persisted"].findings[0].persisted and sites["persisted"].points == 5.0
     assert sites["delegated"].findings[0].agility == "delegated" and sites["delegated"].points == 0.5
     # three calls in one function are one decision site
     assert len(sites["manyCalls"].findings) == 3 and sites["manyCalls"].points == 2.0
-    assert r.effort_points == 8.5 and r.effort_tier == "M"
+    assert r.effort_points == 9.5 and r.effort_tier == "M"
 
 
 def test_return_type_is_not_a_tls_config_literal():

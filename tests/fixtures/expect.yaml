@@ -13,7 +13,7 @@ java/Uses.kt: [java-rsa]
 c/crypto_uses.c: [c-openssl-rsa, c-openssl-pkey-id, c-openssl-ec, c-openssl-curve-nid, c-openssl-dh-dsa,
   c-openssl-hash-legacy, c-openssl-cipher-legacy, c-libsodium, pq-algorithm-name]
 js/crypto_uses.js: [js-keypair, js-hash-legacy, js-ecdh-dh, js-webcrypto, js-cipher-legacy, js-forge-elliptic,
-  js-noble-pq, jwt-alg-rsa]
+  js-noble-pq, jwt-alg-rsa, js-sign-verify, js-rsa-encrypt]
 js/uses.ts: [js-keypair]
 rust/crypto_uses.rs: [rust-rsa, rust-ec, rust-ring, rust-dalek, rust-hash-legacy, rust-pq]
 csharp/CryptoUses.cs: [cs-rsa, cs-ec, cs-legacy, cs-jwt-alg, cs-pq]
