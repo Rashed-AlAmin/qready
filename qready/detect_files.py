@@ -21,6 +21,19 @@ PEM_RE = re.compile(r"-----BEGIN ([A-Z0-9 ]+)-----\s*(.*?)-----END \1-----", re.
 SSH_PUB_RE = re.compile(r"(?<![\w-])(ssh-rsa|ssh-dss|ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)\s+(AAAA[0-9A-Za-z+/=]+)")
 
 
+def _unescape_pem(block: str) -> str:
+    """A PEM pasted into JSON or a code string as one line: literal \\n escapes become newlines.
+
+    Also drops string-concatenation seams such as `\\n" +\n  "` so a key split across source lines still parses.
+    """
+    if "\\n" not in block and '"' not in block:
+        return block
+    # `\n" +  "` (a source-code seam) or a bare `\n`. The + only counts between quotes: base64 lines can start with +.
+    block = re.sub(r'\\n(?:["\']\s*\+\s*["\'])?', "\n", block)
+    block = block.replace("\\r", "").replace("\\/", "/")
+    return "\n".join(line.strip().strip('"\'') for line in block.split("\n"))
+
+
 def _key_info(key) -> tuple[str, int | None]:
     if isinstance(key, (rsa.RSAPrivateKey, rsa.RSAPublicKey)):
         return "RSA", key.key_size
@@ -64,7 +77,7 @@ def scan_key_file(data: bytes, rel: str) -> list[Finding]:
     for m in PEM_RE.finditer(text):
         label = m.group(1)
         line = text.count("\n", 0, m.start()) + 1
-        block = m.group(0).encode()
+        block = _unescape_pem(m.group(0)).encode()
         alg, size, what = "", None, label.title()
         try:
             if "CERTIFICATE" in label and "REQUEST" not in label:

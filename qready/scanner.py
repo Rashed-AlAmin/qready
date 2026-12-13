@@ -144,7 +144,8 @@ def scan(root: str | Path, rules=None, repo: str = "") -> ScanResult:
         owner, reason = classify_owner(rel, head)
         seen = set()
         specific = {(f.line) for f in found if f.algorithm in EC_SPECIFIC}
-        for f in sorted(found, key=lambda f: (f.line, f.rule_id)):
+        # parsed key material wins a tie: it carries the real key size
+        for f in sorted(found, key=lambda f: (f.line, f.source != "key-file", f.rule_id)):
             if f.algorithm == "EC" and f.line in specific:
                 continue  # `ecdsa.GenerateKey(elliptic.P256(), ...)` is one ECDSA finding, not EC + ECDSA
             key = (f.line, f.algorithm)
