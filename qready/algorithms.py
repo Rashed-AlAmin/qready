@@ -3,6 +3,8 @@
 Each rule names an algorithm; its primitive and quantum status default from this table.
 Dates come from NIST IR 8547 (final, October 2026), Tables 2 and 4 and footnote 4:
 https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
+TDEA (3DES) is not in IR 8547; its dates come from NIST SP 800-131A Rev. 2 (March 2019), Table 1:
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf
 """
 
 from .model import LEGACY_WEAK, PQ_READY, SHOR_BROKEN
@@ -49,7 +51,8 @@ NIST_NOTES = {
     "MD4": "Not a NIST-approved hash; broken today",
     "SHA-1": "NIST IR 8547 fn. 4: SHA-1 deprecated; disallowed in FIPS-validated modules after 2030",
     "SHA1-signature": "SHA-1 signatures: deprecated now; disallowed in FIPS-validated modules after 2030 (IR 8547 fn. 4)",
-    "3DES": "112-bit symmetric: IR 8547 says 112-bit NIST standards are disallowed in 2030",
+    "MD5-signature": "MD5/MD2 signatures: not NIST-approved; collisions are practical today",
+    "3DES": "NIST SP 800-131A Rev. 2 (2019), Table 1: three-key TDEA encryption disallowed after 2023 (decryption: legacy use only); two-key TDEA encryption already disallowed",
     "DES": "Not approved; 56-bit key is breakable today",
     "RC4": "Not a NIST-approved cipher; broken today",
     "Blowfish": "Not a NIST-approved cipher; 64-bit block",

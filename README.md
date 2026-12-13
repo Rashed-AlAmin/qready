@@ -37,10 +37,14 @@ NIST's transition plan, **NIST IR 8547** (final, October 2026), sets these dates
 | RSA, ECDSA, EdDSA digital signatures | after 2030 | after 2035 | Table 2 |
 | Finite-field DH/MQV, elliptic-curve DH/MQV, RSA key establishment | after 2030 | after 2035 | Table 4 |
 | SHA-1 | deprecated now | disallowed in FIPS-validated modules after 2030 | footnote 4 |
-| NIST symmetric standards at the 112-bit level (e.g. 3DES) | - | disallowed in 2030 | symmetric section |
 
 Source: NIST IR 8547, https://csrc.nist.gov/pubs/ir/8547/final
-(PDF: https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf). The final version deprecates **all** RSA/ECC key
+(PDF: https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf).
+
+3DES (TDEA) is not covered by IR 8547. Its dates come from NIST SP 800-131A Rev. 2 (March 2019), Table 1:
+three-key TDEA encryption was deprecated through 2023 and is **disallowed after 31 December 2023**; decryption is
+allowed for legacy use only; two-key TDEA encryption is already disallowed
+(https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf). The final version deprecates **all** RSA/ECC key
 sizes after 2030; there is no exception for larger keys.
 
 Data encrypted today with RSA or ECDH key exchange can be recorded now and decrypted later, once a large quantum

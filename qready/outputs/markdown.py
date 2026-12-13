@@ -10,7 +10,7 @@ DEADLINES = [
     ("RSA, ECDSA, EdDSA signatures", "Deprecated after 2030", "Disallowed after 2035", "IR 8547 Table 2"),
     ("DH / ECDH / RSA key establishment", "Deprecated after 2030", "Disallowed after 2035", "IR 8547 Table 4"),
     ("SHA-1", "Deprecated now", "Disallowed in FIPS modules after 2030", "IR 8547 footnote 4"),
-    ("112-bit symmetric (e.g. 3DES)", "-", "Disallowed in 2030", "IR 8547 section on symmetric"),
+    ("Three-key TDEA (3DES) encryption", "Deprecated through 2023", "Disallowed after 2023", "SP 800-131A Rev. 2, Table 1"),
 ]
 
 
@@ -61,7 +61,8 @@ def to_markdown(r: ScanResult, top: int = 10) -> str:
     out += ["## NIST IR 8547 deadlines", "",
             "| Algorithm family | Deprecated | Disallowed | Source |", "|---|---|---|---|"]
     out += [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in DEADLINES]
-    out += ["", "Source: NIST IR 8547 (final, Oct 2026), https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf", ""]
+    out += ["", "Sources: NIST IR 8547 (final, Oct 2026), https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf ; "
+            "NIST SP 800-131A Rev. 2 (Mar 2019), https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf", ""]
     out += ["## Limits", "",
             "- Pattern and AST matching, not data-flow analysis. A finding means the code names the algorithm, not that the path runs.",
             "- Precision has not been measured yet for this version. Do not read the counts as exact.",
