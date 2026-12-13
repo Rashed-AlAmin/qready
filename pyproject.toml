@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qready"
+version = "0.1.0"
+description = "Post-quantum readiness scanner for source code: finds quantum-breakable crypto and triages migration effort."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=41", "pyyaml>=6", "jsonschema>=4.18"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+qready = "qready.cli:main"
+
+[tool.setuptools]
+packages = ["qready", "qready.outputs"]
+
+[tool.setuptools.package-data]
+qready = ["rules/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
