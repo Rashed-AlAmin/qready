@@ -3,7 +3,8 @@
 Writes two files:
 - <out>.csv      the labelling sheet. Shows the claimed algorithm and code context; hides the tool's
                  role/owner/agility verdicts so the role label is blind.
-- <out>.key.csv  the tool's verdicts, joined later by sample_id. Do not open it while labelling.
+- <key_dir>/<name>.key.csv  the tool's verdicts, joined later by sample_id. Kept in a separate,
+                 git-ignored folder (default work/labelling-keys/) so it never sits next to the blind sheet.
 """
 
 from __future__ import annotations
@@ -61,11 +62,21 @@ def stratified_sample(findings: list[dict], n: int, seed: int, owners=("first-pa
     return picked
 
 
-def write_sheet(picked: list[dict], out: str) -> tuple[Path, Path]:
+DEFAULT_KEY_DIR = "work/labelling-keys"
+
+
+def key_path(sheet: str | Path, key_dir: str | Path = DEFAULT_KEY_DIR) -> Path:
+    return Path(key_dir) / (Path(sheet).stem + ".key.csv")
+
+
+def write_sheet(picked: list[dict], out: str, key_dir: str | Path = DEFAULT_KEY_DIR) -> tuple[Path, Path]:
     out = Path(out)
     sheet = out if out.suffix == ".csv" else out.with_suffix(".csv")
-    key = sheet.with_name(sheet.stem + ".key.csv")
+    key = key_path(sheet, key_dir)
+    if key.resolve().parent == sheet.resolve().parent:
+        raise ValueError("the answer key must not sit next to the blind sheet: choose another --key-dir")
     sheet.parent.mkdir(parents=True, exist_ok=True)
+    key.parent.mkdir(parents=True, exist_ok=True)
     with open(sheet, "w", newline="") as fh, open(key, "w", newline="") as kh:
         sw, kw = csv.DictWriter(fh, SHEET_FIELDS), csv.DictWriter(kh, KEY_FIELDS)
         sw.writeheader()

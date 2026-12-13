@@ -61,8 +61,11 @@ def test_wilson_known_value():
 def _sample(tmp_path, n):
     assert main(["scan", str(POS), "-o", str(tmp_path / "scan")]) == 0
     sheet = tmp_path / "sheet.csv"
-    assert main(["sample", str(tmp_path / "scan" / "findings.json"), "-n", str(n), "--seed", "1", "-o", str(sheet)]) == 0
-    return sheet, tmp_path / "sheet.key.csv"
+    keys = tmp_path / "keys"
+    assert main(["sample", str(tmp_path / "scan" / "findings.json"), "-n", str(n), "--seed", "1", "-o", str(sheet),
+                 "--key-dir", str(keys)]) == 0
+    assert not (tmp_path / "sheet.key.csv").exists()  # never next to the sheet
+    return sheet, keys / "sheet.key.csv"
 
 
 def test_sample_sheet_is_blind_and_stratified(tmp_path):
@@ -102,3 +105,15 @@ def test_precision_from_labels(tmp_path):
     assert res["labelled"] == 10 and res["algorithm"]["overall"]["correct"] == 8
     assert round(res["algorithm"]["overall"]["ci95"][0], 3) == 0.490
     assert "fewer than 30" in format_report(res)
+
+
+def test_key_next_to_sheet_is_refused(tmp_path):
+    from qready.sample import write_sheet
+    with pytest.raises(ValueError):
+        write_sheet([], str(tmp_path / "s.csv"), key_dir=tmp_path)
+
+
+def test_precision_cli_finds_key_in_key_dir(tmp_path, capsys):
+    sheet, key = _sample(tmp_path, 5)
+    assert main(["precision", str(sheet), "--key-dir", str(key.parent)]) == 0
+    assert "Rows in sheet: 5" in capsys.readouterr().out

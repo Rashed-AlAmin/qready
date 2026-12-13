@@ -1,32 +1,32 @@
 sample_id,repo,file,line,language,claimed_algorithm,context,algorithm_correct,role_label,notes
-S001,jpadilla/pyjwt,jwt/api_jwk.py,47,python,ECDSA,"    44|                 if crv == ""P-256"" or not crv:
-    45|                     algorithm = ""ES256""
-    46|                 elif crv == ""P-384"":
->   47|                     algorithm = ""ES384""
+S001,jpadilla/pyjwt,jwt/algorithms.py,514,python,RSA,"   511| 
+   512|         _crypto_key_types = cast(
+   513|             tuple[type[AllowedKeys], ...],
+>  514|             get_args(Union[RSAPrivateKey, RSAPublicKey]),
+   515|         )
+   516|         _MIN_KEY_SIZE: ClassVar[int] = 2048
+   517| ",,,
+S002,jpadilla/pyjwt,jwt/algorithms.py,766,python,ECDSA,"   763|                 return ec_private_key
+   764| 
+   765|         def sign(self, msg: bytes, key: EllipticCurvePrivateKey) -> bytes:
+>  766|             der_sig = key.sign(msg, ECDSA(self.hash_alg()))
+   767| 
+   768|             return der_to_raw_signature(der_sig, key.curve)
+   769| ",,,
+S003,jpadilla/pyjwt,jwt/api_jwk.py,49,python,ECDSA,"    46|                 elif crv == ""P-384"":
+    47|                     algorithm = ""ES384""
     48|                 elif crv == ""P-521"":
-    49|                     algorithm = ""ES512""
-    50|                 elif crv == ""secp256k1"":",,,
-S002,jpadilla/pyjwt,jwt/algorithms.py,686,python,RSA,"   683|             signature: bytes = key.sign(msg, padding.PKCS1v15(), self.hash_alg())
-   684|             return signature
-   685| 
->  686|         def verify(self, msg: bytes, key: RSAPublicKey, sig: bytes) -> bool:
-   687|             try:
-   688|                 key.verify(sig, msg, padding.PKCS1v15(), self.hash_alg())
-   689|                 return True",,,
-S003,jpadilla/pyjwt,jwt/api_jwk.py,62,python,EdDSA,"    59|                 if not crv:
-    60|                     raise InvalidKeyError(f""crv is not found: {self._jwk_data}"")
-    61|                 if crv == ""Ed25519"":
->   62|                     algorithm = ""EdDSA""
-    63|                 else:
-    64|                     raise InvalidKeyError(f""Unsupported crv: {crv}"")
-    65|             else:",,,
-S004,jpadilla/pyjwt,jwt/algorithms.py,688,python,RSA,"   685| 
-   686|         def verify(self, msg: bytes, key: RSAPublicKey, sig: bytes) -> bool:
-   687|             try:
->  688|                 key.verify(sig, msg, padding.PKCS1v15(), self.hash_alg())
-   689|                 return True
-   690|             except InvalidSignature:
-   691|                 return False",,,
+>   49|                     algorithm = ""ES512""
+    50|                 elif crv == ""secp256k1"":
+    51|                     algorithm = ""ES256K""
+    52|                 else:",,,
+S004,jpadilla/pyjwt,jwt/algorithms.py,163,python,ECDSA,"   160|                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),
+   161|                 ""ES384"": ECAlgorithm(ECAlgorithm.SHA384, SECP384R1),
+   162|                 ""ES521"": ECAlgorithm(ECAlgorithm.SHA512, SECP521R1),
+>  163|                 ""ES512"": ECAlgorithm(
+   164|                     ECAlgorithm.SHA512, SECP521R1
+   165|                 ),  # Backward compat for #219 fix
+   166|                 ""PS256"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA256),",,,
 S005,jpadilla/pyjwt,jwt/api_jwk.py,55,python,RSA-signature,"    52|                 else:
     53|                     raise InvalidKeyError(f""Unsupported crv: {crv}"")
     54|             elif kty == ""RSA"":
@@ -34,307 +34,307 @@ S005,jpadilla/pyjwt,jwt/api_jwk.py,55,python,RSA-signature,"    52|             
     56|             elif kty == ""oct"":
     57|                 algorithm = ""HS256""
     58|             elif kty == ""OKP"":",,,
-S006,jpadilla/pyjwt,jwt/algorithms.py,159,python,ECDSA,"   156|                 ""RS256"": RSAAlgorithm(RSAAlgorithm.SHA256),
-   157|                 ""RS384"": RSAAlgorithm(RSAAlgorithm.SHA384),
-   158|                 ""RS512"": RSAAlgorithm(RSAAlgorithm.SHA512),
->  159|                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),
-   160|                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),
-   161|                 ""ES384"": ECAlgorithm(ECAlgorithm.SHA384, SECP384R1),
-   162|                 ""ES521"": ECAlgorithm(ECAlgorithm.SHA512, SECP521R1),",,,
-S007,jpadilla/pyjwt,jwt/algorithms.py,1068,python,EdDSA,"  1065|                     format=PublicFormat.Raw,
-  1066|                 )
-  1067| 
-> 1068|                 crv = ""Ed25519"" if isinstance(key, Ed25519PrivateKey) else ""Ed448""
-  1069|                 obj = {
-  1070|                     ""x"": base64url_encode(force_bytes(x)).decode(),
-  1071|                     ""d"": base64url_encode(force_bytes(d)).decode(),",,,
-S008,jpadilla/pyjwt,jwt/algorithms.py,130,python,ECDSA,"   127|     ""RS256"",
-   128|     ""RS384"",
-   129|     ""RS512"",
->  130|     ""ES256"",
-   131|     ""ES256K"",
+S006,jpadilla/pyjwt,jwt/algorithms.py,166,python,RSA-signature,"   163|                 ""ES512"": ECAlgorithm(
+   164|                     ECAlgorithm.SHA512, SECP521R1
+   165|                 ),  # Backward compat for #219 fix
+>  166|                 ""PS256"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA256),
+   167|                 ""PS384"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA384),
+   168|                 ""PS512"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA512),
+   169|                 ""EdDSA"": OKPAlgorithm(),",,,
+S007,jpadilla/pyjwt,jwt/algorithms.py,134,python,ECDSA,"   131|     ""ES256K"",
    132|     ""ES384"",
-   133|     ""ES521"",",,,
-S009,jpadilla/pyjwt,jwt/algorithms.py,546,python,RSA,"   543|                 if key_bytes.startswith(b""ssh-rsa""):
-   544|                     public_key: PublicKeyTypes = load_ssh_public_key(key_bytes)
-   545|                     self.check_crypto_key_type(public_key)
->  546|                     return cast(RSAPublicKey, public_key)
-   547|                 else:
-   548|                     private_key: PrivateKeyTypes = load_pem_private_key(
-   549|                         key_bytes, password=None",,,
-S010,jpadilla/pyjwt,jwt/algorithms.py,799,python,EC,"   796|         def to_jwk(key_obj: AllowedECKeys, as_dict: bool = False) -> JWKDict | str:
-   797|             if isinstance(key_obj, EllipticCurvePrivateKey):
-   798|                 public_numbers = key_obj.public_key().public_numbers()
->  799|             elif isinstance(key_obj, EllipticCurvePublicKey):
-   800|                 public_numbers = key_obj.public_numbers()
-   801|             else:
-   802|                 raise InvalidKeyError(""Not a public or private key"")",,,
-S011,jpadilla/pyjwt,jwt/algorithms.py,956,python,EdDSA,"   953|             get_args(
-   954|                 Union[
-   955|                     Ed25519PrivateKey,
->  956|                     Ed25519PublicKey,
-   957|                     Ed448PrivateKey,
-   958|                     Ed448PublicKey,
-   959|                 ]",,,
-S012,jpadilla/pyjwt,jwt/utils.py,137,python,RSA-signature,"   134| # Based on https://github.com/pyca/cryptography/blob/bcb70852d577b3f490f015378c75cba74986297b/src/cryptography/hazmat/primitives/serialization/ssh.py#L40-L46
-   135| _SSH_KEY_FORMATS = (
-   136|     b""ssh-ed25519"",
->  137|     b""ssh-rsa"",
-   138|     b""ssh-dss"",
-   139|     b""ecdsa-sha2-nistp256"",
-   140|     b""ecdsa-sha2-nistp384"",",,,
-S013,jpadilla/pyjwt,jwt/utils.py,136,python,Ed25519,"   133| 
-   134| # Based on https://github.com/pyca/cryptography/blob/bcb70852d577b3f490f015378c75cba74986297b/src/cryptography/hazmat/primitives/serialization/ssh.py#L40-L46
-   135| _SSH_KEY_FORMATS = (
->  136|     b""ssh-ed25519"",
-   137|     b""ssh-rsa"",
-   138|     b""ssh-dss"",
-   139|     b""ecdsa-sha2-nistp256"",",,,
-S014,jpadilla/pyjwt,jwt/algorithms.py,865,python,EC,"   862| 
-   863|             if curve == ""P-256"":
-   864|                 if len(x) == len(y) == 32:
->  865|                     curve_obj = SECP256R1()
-   866|                 else:
-   867|                     raise InvalidKeyError(
-   868|                         ""Coords should be 32 bytes for curve P-256""",,,
-S015,jpadilla/pyjwt,jwt/algorithms.py,156,python,RSA-signature,"   153|     if has_crypto:
-   154|         default_algorithms.update(
-   155|             {
->  156|                 ""RS256"": RSAAlgorithm(RSAAlgorithm.SHA256),
-   157|                 ""RS384"": RSAAlgorithm(RSAAlgorithm.SHA384),
-   158|                 ""RS512"": RSAAlgorithm(RSAAlgorithm.SHA512),
-   159|                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),",,,
-S016,jpadilla/pyjwt,jwt/algorithms.py,89,python,RSA,"    86|         from typing_extensions import TypeAlias
-    87| 
-    88|     # Type aliases for convenience in algorithms method signatures
->   89|     AllowedRSAKeys: TypeAlias = Union[RSAPrivateKey, RSAPublicKey]
-    90|     AllowedECKeys: TypeAlias = Union[EllipticCurvePrivateKey, EllipticCurvePublicKey]
-    91|     AllowedOKPKeys: TypeAlias = Union[
-    92|         Ed25519PrivateKey, Ed25519PublicKey, Ed448PrivateKey, Ed448PublicKey",,,
-S017,jpadilla/pyjwt,jwt/algorithms.py,92,python,EdDSA,"    89|     AllowedRSAKeys: TypeAlias = Union[RSAPrivateKey, RSAPublicKey]
+   133|     ""ES521"",
+>  134|     ""ES512"",
+   135|     ""PS256"",
+   136|     ""PS384"",
+   137|     ""PS512"",",,,
+S008,jpadilla/pyjwt,jwt/algorithms.py,92,python,EdDSA,"    89|     AllowedRSAKeys: TypeAlias = Union[RSAPrivateKey, RSAPublicKey]
     90|     AllowedECKeys: TypeAlias = Union[EllipticCurvePrivateKey, EllipticCurvePublicKey]
     91|     AllowedOKPKeys: TypeAlias = Union[
 >   92|         Ed25519PrivateKey, Ed25519PublicKey, Ed448PrivateKey, Ed448PublicKey
     93|     ]
     94|     AllowedKeys: TypeAlias = Union[AllowedRSAKeys, AllowedECKeys, AllowedOKPKeys]
     95|     #: Type alias for allowed ``cryptography`` private keys (requires ``cryptography`` to be installed)",,,
-S018,jpadilla/pyjwt,jwt/algorithms.py,137,python,RSA-signature,"   134|     ""ES512"",
-   135|     ""PS256"",
-   136|     ""PS384"",
->  137|     ""PS512"",
-   138|     ""EdDSA"",
-   139| }
-   140| ",,,
-S019,jpadilla/pyjwt,jwt/algorithms.py,101,python,RSA,"    98|     ]
-    99|     #: Type alias for allowed ``cryptography`` public keys (requires ``cryptography`` to be installed)
-   100|     AllowedPublicKeys: TypeAlias = Union[
->  101|         RSAPublicKey, EllipticCurvePublicKey, Ed25519PublicKey, Ed448PublicKey
-   102|     ]
-   103| 
-   104|     if TYPE_CHECKING or bool(os.getenv(""SPHINX_BUILD"", """")):",,,
-S020,jpadilla/pyjwt,jwt/algorithms.py,647,python,RSA,"   644|                 )
-   645| 
-   646|                 if any_props_found:
->  647|                     numbers = RSAPrivateNumbers(
-   648|                         d=from_base64url_uint(obj[""d""]),
-   649|                         p=from_base64url_uint(obj[""p""]),
-   650|                         q=from_base64url_uint(obj[""q""]),",,,
-S021,jpadilla/pyjwt,jwt/algorithms.py,136,python,RSA-signature,"   133|     ""ES521"",
-   134|     ""ES512"",
-   135|     ""PS256"",
->  136|     ""PS384"",
-   137|     ""PS512"",
-   138|     ""EdDSA"",
-   139| }",,,
-S022,jpadilla/pyjwt,jwt/algorithms.py,806,python,EC,"   803| 
-   804|             if isinstance(key_obj.curve, SECP256R1):
-   805|                 crv = ""P-256""
->  806|             elif isinstance(key_obj.curve, SECP384R1):
-   807|                 crv = ""P-384""
-   808|             elif isinstance(key_obj.curve, SECP521R1):
-   809|                 crv = ""P-521""",,,
-S023,jpadilla/pyjwt,jwt/algorithms.py,1038,python,EdDSA,"  1035| 
-  1036|         @staticmethod
-  1037|         def to_jwk(key: AllowedOKPKeys, as_dict: bool = False) -> JWKDict | str:
-> 1038|             if isinstance(key, (Ed25519PublicKey, Ed448PublicKey)):
-  1039|                 x = key.public_bytes(
-  1040|                     encoding=Encoding.Raw,
-  1041|                     format=PublicFormat.Raw,",,,
-S024,jpadilla/pyjwt,jwt/algorithms.py,97,python,EC,"    94|     AllowedKeys: TypeAlias = Union[AllowedRSAKeys, AllowedECKeys, AllowedOKPKeys]
-    95|     #: Type alias for allowed ``cryptography`` private keys (requires ``cryptography`` to be installed)
-    96|     AllowedPrivateKeys: TypeAlias = Union[
->   97|         RSAPrivateKey, EllipticCurvePrivateKey, Ed25519PrivateKey, Ed448PrivateKey
-    98|     ]
-    99|     #: Type alias for allowed ``cryptography`` public keys (requires ``cryptography`` to be installed)
-   100|     AllowedPublicKeys: TypeAlias = Union[",,,
-S025,jpadilla/pyjwt,jwt/algorithms.py,135,python,RSA-signature,"   132|     ""ES384"",
+S009,jpadilla/pyjwt,jwt/api_jwk.py,47,python,ECDSA,"    44|                 if crv == ""P-256"" or not crv:
+    45|                     algorithm = ""ES256""
+    46|                 elif crv == ""P-384"":
+>   47|                     algorithm = ""ES384""
+    48|                 elif crv == ""P-521"":
+    49|                     algorithm = ""ES512""
+    50|                 elif crv == ""secp256k1"":",,,
+S010,jpadilla/pyjwt,jwt/algorithms.py,546,python,RSA,"   543|                 if key_bytes.startswith(b""ssh-rsa""):
+   544|                     public_key: PublicKeyTypes = load_ssh_public_key(key_bytes)
+   545|                     self.check_crypto_key_type(public_key)
+>  546|                     return cast(RSAPublicKey, public_key)
+   547|                 else:
+   548|                     private_key: PrivateKeyTypes = load_pem_private_key(
+   549|                         key_bytes, password=None",,,
+S011,jpadilla/pyjwt,jwt/algorithms.py,135,python,RSA-signature,"   132|     ""ES384"",
    133|     ""ES521"",
    134|     ""ES512"",
 >  135|     ""PS256"",
    136|     ""PS384"",
    137|     ""PS512"",
    138|     ""EdDSA"",",,,
-S026,jpadilla/pyjwt,jwt/algorithms.py,1114,python,EdDSA,"  1111|                 d = base64url_decode(obj.get(""d""))
-  1112|                 private_key: Ed25519PrivateKey | Ed448PrivateKey
-  1113|                 if curve == ""Ed25519"":
-> 1114|                     private_key = Ed25519PrivateKey.from_private_bytes(d)
-  1115|                 else:
-  1116|                     private_key = Ed448PrivateKey.from_private_bytes(d)
-  1117|                 if (",,,
-S027,jpadilla/pyjwt,jwt/algorithms.py,157,python,RSA-signature,"   154|         default_algorithms.update(
-   155|             {
-   156|                 ""RS256"": RSAAlgorithm(RSAAlgorithm.SHA256),
->  157|                 ""RS384"": RSAAlgorithm(RSAAlgorithm.SHA384),
-   158|                 ""RS512"": RSAAlgorithm(RSAAlgorithm.SHA512),
-   159|                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),
-   160|                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),",,,
-S028,jpadilla/pyjwt,jwt/algorithms.py,169,python,EdDSA,"   166|                 ""PS256"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA256),
-   167|                 ""PS384"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA384),
-   168|                 ""PS512"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA512),
->  169|                 ""EdDSA"": OKPAlgorithm(),
-   170|             }
-   171|         )
-   172| ",,,
-S029,jpadilla/pyjwt,jwt/algorithms.py,168,python,RSA-signature,"   165|                 ),  # Backward compat for #219 fix
-   166|                 ""PS256"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA256),
-   167|                 ""PS384"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA384),
->  168|                 ""PS512"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA512),
-   169|                 ""EdDSA"": OKPAlgorithm(),
-   170|             }
-   171|         )",,,
-S030,jpadilla/pyjwt,jwt/algorithms.py,1020,python,EdDSA,"  1017| 
-  1018|                 public_key = (
-  1019|                     key.public_key()
-> 1020|                     if isinstance(key, (Ed25519PrivateKey, Ed448PrivateKey))
-  1021|                     else key
-  1022|                 )
-  1023|                 public_key.verify(sig_bytes, msg_bytes)",,,
-S031,jpadilla/pyjwt,jwt/algorithms.py,918,python,RSA,"   915|         Performs a signature using RSASSA-PSS with MGF1
-   916|         """"""
-   917| 
->  918|         def sign(self, msg: bytes, key: RSAPrivateKey) -> bytes:
-   919|             signature: bytes = key.sign(
-   920|                 msg,
-   921|                 padding.PSS(",,,
-S032,jpadilla/pyjwt,jwt/algorithms.py,779,python,EC,"   776|             try:
-   777|                 public_key = (
-   778|                     key.public_key()
->  779|                     if isinstance(key, EllipticCurvePrivateKey)
-   780|                     else key
-   781|                 )
-   782|                 public_key.verify(der_sig, msg, ECDSA(self.hash_alg()))",,,
-S033,jpadilla/pyjwt,jwt/algorithms.py,162,python,EC,"   159|                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),
-   160|                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),
-   161|                 ""ES384"": ECAlgorithm(ECAlgorithm.SHA384, SECP384R1),
->  162|                 ""ES521"": ECAlgorithm(ECAlgorithm.SHA512, SECP521R1),
-   163|                 ""ES512"": ECAlgorithm(
-   164|                     ECAlgorithm.SHA512, SECP521R1
-   165|                 ),  # Backward compat for #219 fix",,,
-S034,jpadilla/pyjwt,jwt/algorithms.py,957,python,EdDSA,"   954|                 Union[
-   955|                     Ed25519PrivateKey,
-   956|                     Ed25519PublicKey,
->  957|                     Ed448PrivateKey,
-   958|                     Ed448PublicKey,
-   959|                 ]
-   960|             ),",,,
-S035,jpadilla/pyjwt,jwt/algorithms.py,167,python,RSA-signature,"   164|                     ECAlgorithm.SHA512, SECP521R1
-   165|                 ),  # Backward compat for #219 fix
-   166|                 ""PS256"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA256),
->  167|                 ""PS384"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA384),
-   168|                 ""PS512"": RSAPSSAlgorithm(RSAPSSAlgorithm.SHA512),
-   169|                 ""EdDSA"": OKPAlgorithm(),
-   170|             }",,,
-S036,jpadilla/pyjwt,jwt/algorithms.py,682,python,RSA,"   679|             else:
-   680|                 raise InvalidKeyError(""Not a public or private key"")
-   681| 
->  682|         def sign(self, msg: bytes, key: RSAPrivateKey) -> bytes:
-   683|             signature: bytes = key.sign(msg, padding.PKCS1v15(), self.hash_alg())
-   684|             return signature
-   685| ",,,
-S037,jpadilla/pyjwt,jwt/algorithms.py,131,python,ECDSA,"   128|     ""RS384"",
-   129|     ""RS512"",
-   130|     ""ES256"",
->  131|     ""ES256K"",
-   132|     ""ES384"",
-   133|     ""ES521"",
-   134|     ""ES512"",",,,
-S038,jpadilla/pyjwt,jwt/algorithms.py,138,python,EdDSA,"   135|     ""PS256"",
-   136|     ""PS384"",
-   137|     ""PS512"",
->  138|     ""EdDSA"",
-   139| }
-   140| 
-   141| ",,,
-S039,jpadilla/pyjwt,jwt/algorithms.py,879,python,EC,"   876|                     ) from None
-   877|             elif curve == ""P-521"":
-   878|                 if len(x) == len(y) == 66:
->  879|                     curve_obj = SECP521R1()
-   880|                 else:
-   881|                     raise InvalidKeyError(
-   882|                         ""Coords should be 66 bytes for curve P-521""",,,
-S040,jpadilla/pyjwt,jwt/algorithms.py,797,python,EC,"   794| 
-   795|         @staticmethod
-   796|         def to_jwk(key_obj: AllowedECKeys, as_dict: bool = False) -> JWKDict | str:
->  797|             if isinstance(key_obj, EllipticCurvePrivateKey):
-   798|                 public_numbers = key_obj.public_key().public_numbers()
-   799|             elif isinstance(key_obj, EllipticCurvePublicKey):
-   800|                 public_numbers = key_obj.public_numbers()",,,
-S041,jpadilla/pyjwt,jwt/algorithms.py,97,python,RSA,"    94|     AllowedKeys: TypeAlias = Union[AllowedRSAKeys, AllowedECKeys, AllowedOKPKeys]
-    95|     #: Type alias for allowed ``cryptography`` private keys (requires ``cryptography`` to be installed)
-    96|     AllowedPrivateKeys: TypeAlias = Union[
->   97|         RSAPrivateKey, EllipticCurvePrivateKey, Ed25519PrivateKey, Ed448PrivateKey
-    98|     ]
-    99|     #: Type alias for allowed ``cryptography`` public keys (requires ``cryptography`` to be installed)
-   100|     AllowedPublicKeys: TypeAlias = Union[",,,
-S042,jpadilla/pyjwt,jwt/algorithms.py,761,python,EC,"   758|                 except UnsupportedAlgorithm as e:
-   759|                     raise InvalidKeyError(f""Unsupported EC key: {e}"") from e
-   760|                 self.check_crypto_key_type(private_key)
->  761|                 ec_private_key = cast(EllipticCurvePrivateKey, private_key)
-   762|                 self._validate_curve(ec_private_key)
-   763|                 return ec_private_key
-   764| ",,,
-S043,jpadilla/pyjwt,jwt/algorithms.py,872,python,EC,"   869|                     ) from None
-   870|             elif curve == ""P-384"":
-   871|                 if len(x) == len(y) == 48:
->  872|                     curve_obj = SECP384R1()
-   873|                 else:
-   874|                     raise InvalidKeyError(
-   875|                         ""Coords should be 48 bytes for curve P-384""",,,
-S044,jpadilla/pyjwt,jwt/algorithms.py,161,python,ECDSA,"   158|                 ""RS512"": RSAAlgorithm(RSAAlgorithm.SHA512),
-   159|                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),
-   160|                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),
->  161|                 ""ES384"": ECAlgorithm(ECAlgorithm.SHA384, SECP384R1),
-   162|                 ""ES521"": ECAlgorithm(ECAlgorithm.SHA512, SECP521R1),
-   163|                 ""ES512"": ECAlgorithm(
-   164|                     ECAlgorithm.SHA512, SECP521R1",,,
-S045,jpadilla/pyjwt,jwt/algorithms.py,1109,python,EdDSA,"  1106|             try:
+S012,jpadilla/pyjwt,jwt/algorithms.py,1109,python,EdDSA,"  1106|             try:
   1107|                 if ""d"" not in obj:
   1108|                     if curve == ""Ed25519"":
 > 1109|                         return Ed25519PublicKey.from_public_bytes(x)
   1110|                     return Ed448PublicKey.from_public_bytes(x)
   1111|                 d = base64url_decode(obj.get(""d""))
   1112|                 private_key: Ed25519PrivateKey | Ed448PrivateKey",,,
-S046,jpadilla/pyjwt,jwt/algorithms.py,1056,python,EdDSA,"  1053|                 else:
+S013,jpadilla/pyjwt,jwt/algorithms.py,157,python,RSA-signature,"   154|         default_algorithms.update(
+   155|             {
+   156|                 ""RS256"": RSAAlgorithm(RSAAlgorithm.SHA256),
+>  157|                 ""RS384"": RSAAlgorithm(RSAAlgorithm.SHA384),
+   158|                 ""RS512"": RSAAlgorithm(RSAAlgorithm.SHA512),
+   159|                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),
+   160|                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),",,,
+S014,jpadilla/pyjwt,jwt/algorithms.py,647,python,RSA,"   644|                 )
+   645| 
+   646|                 if any_props_found:
+>  647|                     numbers = RSAPrivateNumbers(
+   648|                         d=from_base64url_uint(obj[""d""]),
+   649|                         p=from_base64url_uint(obj[""p""]),
+   650|                         q=from_base64url_uint(obj[""q""]),",,,
+S015,jpadilla/pyjwt,jwt/algorithms.py,101,python,RSA,"    98|     ]
+    99|     #: Type alias for allowed ``cryptography`` public keys (requires ``cryptography`` to be installed)
+   100|     AllowedPublicKeys: TypeAlias = Union[
+>  101|         RSAPublicKey, EllipticCurvePublicKey, Ed25519PublicKey, Ed448PublicKey
+   102|     ]
+   103| 
+   104|     if TYPE_CHECKING or bool(os.getenv(""SPHINX_BUILD"", """")):",,,
+S016,jpadilla/pyjwt,jwt/algorithms.py,543,python,RSA-signature,"   540|             key_bytes = force_bytes(key)
+   541| 
+   542|             try:
+>  543|                 if key_bytes.startswith(b""ssh-rsa""):
+   544|                     public_key: PublicKeyTypes = load_ssh_public_key(key_bytes)
+   545|                     self.check_crypto_key_type(public_key)
+   546|                     return cast(RSAPublicKey, public_key)",,,
+S017,jpadilla/pyjwt,jwt/api_jwk.py,51,python,ECDSA,"    48|                 elif crv == ""P-521"":
+    49|                     algorithm = ""ES512""
+    50|                 elif crv == ""secp256k1"":
+>   51|                     algorithm = ""ES256K""
+    52|                 else:
+    53|                     raise InvalidKeyError(f""Unsupported crv: {crv}"")
+    54|             elif kty == ""RSA"":",,,
+S018,jpadilla/pyjwt,jwt/algorithms.py,138,python,EdDSA,"   135|     ""PS256"",
+   136|     ""PS384"",
+   137|     ""PS512"",
+>  138|     ""EdDSA"",
+   139| }
+   140| 
+   141| ",,,
+S019,jpadilla/pyjwt,jwt/algorithms.py,97,python,EC,"    94|     AllowedKeys: TypeAlias = Union[AllowedRSAKeys, AllowedECKeys, AllowedOKPKeys]
+    95|     #: Type alias for allowed ``cryptography`` private keys (requires ``cryptography`` to be installed)
+    96|     AllowedPrivateKeys: TypeAlias = Union[
+>   97|         RSAPrivateKey, EllipticCurvePrivateKey, Ed25519PrivateKey, Ed448PrivateKey
+    98|     ]
+    99|     #: Type alias for allowed ``cryptography`` public keys (requires ``cryptography`` to be installed)
+   100|     AllowedPublicKeys: TypeAlias = Union[",,,
+S020,jpadilla/pyjwt,jwt/algorithms.py,806,python,EC,"   803| 
+   804|             if isinstance(key_obj.curve, SECP256R1):
+   805|                 crv = ""P-256""
+>  806|             elif isinstance(key_obj.curve, SECP384R1):
+   807|                 crv = ""P-384""
+   808|             elif isinstance(key_obj.curve, SECP521R1):
+   809|                 crv = ""P-521""",,,
+S021,jpadilla/pyjwt,jwt/algorithms.py,921,python,RSA,"   918|         def sign(self, msg: bytes, key: RSAPrivateKey) -> bytes:
+   919|             signature: bytes = key.sign(
+   920|                 msg,
+>  921|                 padding.PSS(
+   922|                     mgf=padding.MGF1(self.hash_alg()),
+   923|                     salt_length=self.hash_alg().digest_size,
+   924|                 ),",,,
+S022,jpadilla/pyjwt,jwt/algorithms.py,779,python,EC,"   776|             try:
+   777|                 public_key = (
+   778|                     key.public_key()
+>  779|                     if isinstance(key, EllipticCurvePrivateKey)
+   780|                     else key
+   781|                 )
+   782|                 public_key.verify(der_sig, msg, ECDSA(self.hash_alg()))",,,
+S023,jpadilla/pyjwt,jwt/algorithms.py,1056,python,EdDSA,"  1053|                 else:
   1054|                     return json.dumps(obj)
   1055| 
 > 1056|             if isinstance(key, (Ed25519PrivateKey, Ed448PrivateKey)):
   1057|                 d = key.private_bytes(
   1058|                     encoding=Encoding.Raw,
   1059|                     format=PrivateFormat.Raw,",,,
-S047,jpadilla/pyjwt,jwt/utils.py,138,python,DSA,"   135| _SSH_KEY_FORMATS = (
+S024,jpadilla/pyjwt,jwt/algorithms.py,761,python,EC,"   758|                 except UnsupportedAlgorithm as e:
+   759|                     raise InvalidKeyError(f""Unsupported EC key: {e}"") from e
+   760|                 self.check_crypto_key_type(private_key)
+>  761|                 ec_private_key = cast(EllipticCurvePrivateKey, private_key)
+   762|                 self._validate_curve(ec_private_key)
+   763|                 return ec_private_key
+   764| ",,,
+S025,jpadilla/pyjwt,jwt/algorithms.py,1020,python,EdDSA,"  1017| 
+  1018|                 public_key = (
+  1019|                     key.public_key()
+> 1020|                     if isinstance(key, (Ed25519PrivateKey, Ed448PrivateKey))
+  1021|                     else key
+  1022|                 )
+  1023|                 public_key.verify(sig_bytes, msg_bytes)",,,
+S026,jpadilla/pyjwt,jwt/algorithms.py,886,python,EC,"   883|                     ) from None
+   884|             elif curve == ""secp256k1"":
+   885|                 if len(x) == len(y) == 32:
+>  886|                     curve_obj = SECP256K1()
+   887|                 else:
+   888|                     raise InvalidKeyError(
+   889|                         ""Coords should be 32 bytes for curve secp256k1""",,,
+S027,jpadilla/pyjwt,jwt/algorithms.py,1114,python,EdDSA,"  1111|                 d = base64url_decode(obj.get(""d""))
+  1112|                 private_key: Ed25519PrivateKey | Ed448PrivateKey
+  1113|                 if curve == ""Ed25519"":
+> 1114|                     private_key = Ed25519PrivateKey.from_private_bytes(d)
+  1115|                 else:
+  1116|                     private_key = Ed448PrivateKey.from_private_bytes(d)
+  1117|                 if (",,,
+S028,jpadilla/pyjwt,jwt/algorithms.py,956,python,EdDSA,"   953|             get_args(
+   954|                 Union[
+   955|                     Ed25519PrivateKey,
+>  956|                     Ed25519PublicKey,
+   957|                     Ed448PrivateKey,
+   958|                     Ed448PublicKey,
+   959|                 ]",,,
+S029,jpadilla/pyjwt,jwt/algorithms.py,131,python,ECDSA,"   128|     ""RS384"",
+   129|     ""RS512"",
+   130|     ""ES256"",
+>  131|     ""ES256K"",
+   132|     ""ES384"",
+   133|     ""ES521"",
+   134|     ""ES512"",",,,
+S030,jpadilla/pyjwt,jwt/algorithms.py,957,python,EdDSA,"   954|                 Union[
+   955|                     Ed25519PrivateKey,
+   956|                     Ed25519PublicKey,
+>  957|                     Ed448PrivateKey,
+   958|                     Ed448PublicKey,
+   959|                 ]
+   960|             ),",,,
+S031,jpadilla/pyjwt,jwt/algorithms.py,808,python,EC,"   805|                 crv = ""P-256""
+   806|             elif isinstance(key_obj.curve, SECP384R1):
+   807|                 crv = ""P-384""
+>  808|             elif isinstance(key_obj.curve, SECP521R1):
+   809|                 crv = ""P-521""
+   810|             elif isinstance(key_obj.curve, SECP256K1):
+   811|                 crv = ""secp256k1""",,,
+S032,jpadilla/pyjwt,jwt/algorithms.py,641,python,RSA,"   638|                         ""RSA key must include all parameters if any are present besides d""
+   639|                     ) from None
+   640| 
+>  641|                 public_numbers = RSAPublicNumbers(
+   642|                     from_base64url_uint(obj[""e""]),
+   643|                     from_base64url_uint(obj[""n""]),
+   644|                 )",,,
+S033,jpadilla/pyjwt,jwt/algorithms.py,989,python,EdDSA,"   986|             return cast(""AllowedOKPKeys"", loaded_key)
+   987| 
+   988|         def sign(
+>  989|             self, msg: str | bytes, key: Ed25519PrivateKey | Ed448PrivateKey
+   990|         ) -> bytes:
+   991|             """"""
+   992|             Sign a message ``msg`` using the EdDSA private key ``key``",,,
+S034,jpadilla/pyjwt,jwt/algorithms.py,130,python,ECDSA,"   127|     ""RS256"",
+   128|     ""RS384"",
+   129|     ""RS512"",
+>  130|     ""ES256"",
+   131|     ""ES256K"",
+   132|     ""ES384"",
+   133|     ""ES521"",",,,
+S035,jpadilla/pyjwt,jwt/algorithms.py,156,python,RSA-signature,"   153|     if has_crypto:
+   154|         default_algorithms.update(
+   155|             {
+>  156|                 ""RS256"": RSAAlgorithm(RSAAlgorithm.SHA256),
+   157|                 ""RS384"": RSAAlgorithm(RSAAlgorithm.SHA384),
+   158|                 ""RS512"": RSAAlgorithm(RSAAlgorithm.SHA512),
+   159|                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),",,,
+S036,jpadilla/pyjwt,jwt/algorithms.py,894,python,EC,"   891|             else:
+   892|                 raise InvalidKeyError(f""Invalid curve: {curve}"")
+   893| 
+>  894|             public_numbers = EllipticCurvePublicNumbers(
+   895|                 x=int.from_bytes(x, byteorder=""big""),
+   896|                 y=int.from_bytes(y, byteorder=""big""),
+   897|                 curve=curve_obj,",,,
+S037,jpadilla/pyjwt,jwt/utils.py,138,python,DSA,"   135| _SSH_KEY_FORMATS = (
    136|     b""ssh-ed25519"",
    137|     b""ssh-rsa"",
 >  138|     b""ssh-dss"",
    139|     b""ecdsa-sha2-nistp256"",
    140|     b""ecdsa-sha2-nistp384"",
    141|     b""ecdsa-sha2-nistp521"",",,,
-S048,jpadilla/pyjwt,jwt/algorithms.py,662,python,RSA,"   659|                         public_numbers.n, d, public_numbers.e
-   660|                     )
-   661| 
->  662|                     numbers = RSAPrivateNumbers(
-   663|                         d=d,
-   664|                         p=p,
-   665|                         q=q,",,,
+S038,jpadilla/pyjwt,jwt/algorithms.py,137,python,RSA-signature,"   134|     ""ES512"",
+   135|     ""PS256"",
+   136|     ""PS384"",
+>  137|     ""PS512"",
+   138|     ""EdDSA"",
+   139| }
+   140| ",,,
+S039,jpadilla/pyjwt,jwt/utils.py,137,python,RSA-signature,"   134| # Based on https://github.com/pyca/cryptography/blob/bcb70852d577b3f490f015378c75cba74986297b/src/cryptography/hazmat/primitives/serialization/ssh.py#L40-L46
+   135| _SSH_KEY_FORMATS = (
+   136|     b""ssh-ed25519"",
+>  137|     b""ssh-rsa"",
+   138|     b""ssh-dss"",
+   139|     b""ecdsa-sha2-nistp256"",
+   140|     b""ecdsa-sha2-nistp384"",",,,
+S040,jpadilla/pyjwt,jwt/utils.py,136,python,Ed25519,"   133| 
+   134| # Based on https://github.com/pyca/cryptography/blob/bcb70852d577b3f490f015378c75cba74986297b/src/cryptography/hazmat/primitives/serialization/ssh.py#L40-L46
+   135| _SSH_KEY_FORMATS = (
+>  136|     b""ssh-ed25519"",
+   137|     b""ssh-rsa"",
+   138|     b""ssh-dss"",
+   139|     b""ecdsa-sha2-nistp256"",",,,
+S041,jpadilla/pyjwt,jwt/api_jwk.py,62,python,EdDSA,"    59|                 if not crv:
+    60|                     raise InvalidKeyError(f""crv is not found: {self._jwk_data}"")
+    61|                 if crv == ""Ed25519"":
+>   62|                     algorithm = ""EdDSA""
+    63|                 else:
+    64|                     raise InvalidKeyError(f""Unsupported crv: {crv}"")
+    65|             else:",,,
+S042,jpadilla/pyjwt,jwt/algorithms.py,828,python,EC,"   825|                 ).decode(),
+   826|             }
+   827| 
+>  828|             if isinstance(key_obj, EllipticCurvePrivateKey):
+   829|                 obj[""d""] = to_base64url_uint(
+   830|                     key_obj.private_numbers().private_value,
+   831|                     bit_length=key_obj.curve.key_size,",,,
+S043,jpadilla/pyjwt,jwt/algorithms.py,688,python,RSA,"   685| 
+   686|         def verify(self, msg: bytes, key: RSAPublicKey, sig: bytes) -> bool:
+   687|             try:
+>  688|                 key.verify(sig, msg, padding.PKCS1v15(), self.hash_alg())
+   689|                 return True
+   690|             except InvalidSignature:
+   691|                 return False",,,
+S044,jpadilla/pyjwt,jwt/algorithms.py,799,python,EC,"   796|         def to_jwk(key_obj: AllowedECKeys, as_dict: bool = False) -> JWKDict | str:
+   797|             if isinstance(key_obj, EllipticCurvePrivateKey):
+   798|                 public_numbers = key_obj.public_key().public_numbers()
+>  799|             elif isinstance(key_obj, EllipticCurvePublicKey):
+   800|                 public_numbers = key_obj.public_numbers()
+   801|             else:
+   802|                 raise InvalidKeyError(""Not a public or private key"")",,,
+S045,jpadilla/pyjwt,jwt/algorithms.py,159,python,ECDSA,"   156|                 ""RS256"": RSAAlgorithm(RSAAlgorithm.SHA256),
+   157|                 ""RS384"": RSAAlgorithm(RSAAlgorithm.SHA384),
+   158|                 ""RS512"": RSAAlgorithm(RSAAlgorithm.SHA512),
+>  159|                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),
+   160|                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),
+   161|                 ""ES384"": ECAlgorithm(ECAlgorithm.SHA384, SECP384R1),
+   162|                 ""ES521"": ECAlgorithm(ECAlgorithm.SHA512, SECP521R1),",,,
+S046,jpadilla/pyjwt,jwt/utils.py,139,python,ECDSA,"   136|     b""ssh-ed25519"",
+   137|     b""ssh-rsa"",
+   138|     b""ssh-dss"",
+>  139|     b""ecdsa-sha2-nistp256"",
+   140|     b""ecdsa-sha2-nistp384"",
+   141|     b""ecdsa-sha2-nistp521"",
+   142| )",,,
+S047,jpadilla/pyjwt,jwt/algorithms.py,804,python,EC,"   801|             else:
+   802|                 raise InvalidKeyError(""Not a public or private key"")
+   803| 
+>  804|             if isinstance(key_obj.curve, SECP256R1):
+   805|                 crv = ""P-256""
+   806|             elif isinstance(key_obj.curve, SECP384R1):
+   807|                 crv = ""P-384""",,,
+S048,jpadilla/pyjwt,jwt/algorithms.py,750,python,EC,"   747| 
+   748|                 # Explicit check the key to prevent confusing errors from cryptography
+   749|                 self.check_crypto_key_type(public_key)
+>  750|                 ec_public_key = cast(EllipticCurvePublicKey, public_key)
+   751|                 self._validate_curve(ec_public_key)
+   752|                 return ec_public_key
+   753|             except UnsupportedAlgorithm as e:",,,
 S049,jpadilla/pyjwt,jwt/utils.py,141,python,ECDSA,"   138|     b""ssh-dss"",
    139|     b""ecdsa-sha2-nistp256"",
    140|     b""ecdsa-sha2-nistp384"",
@@ -342,10 +342,10 @@ S049,jpadilla/pyjwt,jwt/utils.py,141,python,ECDSA,"   138|     b""ssh-dss"",
    142| )
    143| 
    144| ",,,
-S050,jpadilla/pyjwt,jwt/api_jwk.py,49,python,ECDSA,"    46|                 elif crv == ""P-384"":
-    47|                     algorithm = ""ES384""
-    48|                 elif crv == ""P-521"":
->   49|                     algorithm = ""ES512""
-    50|                 elif crv == ""secp256k1"":
-    51|                     algorithm = ""ES256K""
-    52|                 else:",,,
+S050,jpadilla/pyjwt,jwt/algorithms.py,1068,python,EdDSA,"  1065|                     format=PublicFormat.Raw,
+  1066|                 )
+  1067| 
+> 1068|                 crv = ""Ed25519"" if isinstance(key, Ed25519PrivateKey) else ""Ed448""
+  1069|                 obj = {
+  1070|                     ""x"": base64url_encode(force_bytes(x)).decode(),
+  1071|                     ""d"": base64url_encode(force_bytes(d)).decode(),",,,

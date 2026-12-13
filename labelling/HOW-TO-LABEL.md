@@ -1,7 +1,7 @@
 # How to label findings
 
-Open `pilot-pyjwt.csv` in LibreOffice Calc (or any spreadsheet). Do **not** open `pilot-pyjwt.key.csv`
-until you are done: it holds the tool's own verdicts.
+Open `pilot-pyjwt.csv` in LibreOffice Calc (or any spreadsheet). The tool's own verdicts live in a separate,
+git-ignored file (`work/labelling-keys/pilot-pyjwt.key.csv`). Do not open it until you are done.
 
 For each row, read the `context` cell (the line marked `>` is the finding) and fill three cells:
 
@@ -20,7 +20,7 @@ Rules of thumb:
 When done, save as CSV (keep the file name) and ask for the precision run. It reports precision overall, per
 language, per status and per rule, each with a 95% Wilson interval.
 
-About this sheet: it is a **pilot**. 50 rows, drawn with seed 2026 from the 99 first-party findings in
+About this sheet: it is a **pilot**. 50 rows, drawn with seed 2026 from the 96 first-party findings in
 jpadilla/pyjwt at commit `0d231bfe088fc9af9a102ad04533daa50cbb2ac5`. pyjwt is a JWT library, so every
 RSA/ECC hit is there by design. Use the pilot to check that the sheet works and to calibrate your own calls.
 The headline number comes from the 200-row sheet drawn after the repo study.

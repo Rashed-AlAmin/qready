@@ -74,7 +74,7 @@ def cmd_sample(a):
     findings = load_findings(a.findings)
     owners = () if a.all_owners else ("first-party",)
     picked = stratified_sample(findings, a.n, a.seed, owners)
-    sheet, key = write_sheet(picked, a.output)
+    sheet, key = write_sheet(picked, a.output, a.key_dir)
     pool = sum(1 for f in findings if not owners or f["owner"] in owners)
     print(f"Sampled {len(picked)} of {pool} findings (seed {a.seed}).")
     print(f"Label this file: {sheet}")
@@ -84,7 +84,8 @@ def cmd_sample(a):
 
 def cmd_precision(a):
     from .precision import compute, format_report
-    key = a.key or str(Path(a.sheet).with_name(Path(a.sheet).stem + ".key.csv"))
+    from .sample import key_path
+    key = a.key or str(key_path(a.sheet, a.key_dir))
     print(format_report(compute(a.sheet, key)))
     return 0
 
@@ -121,12 +122,15 @@ def main(argv=None) -> int:
     sa.add_argument("-n", type=int, default=200)
     sa.add_argument("--seed", type=int, default=2026)
     sa.add_argument("-o", "--output", required=True, help="sheet path, e.g. labelling/sheet.csv")
+    sa.add_argument("--key-dir", default="work/labelling-keys",
+                    help="where the answer key goes (default work/labelling-keys, git-ignored)")
     sa.add_argument("--all-owners", action="store_true", help="include test/vendored/docs findings too")
     sa.set_defaults(func=cmd_sample)
 
     pr = sub.add_parser("precision", help="compute precision from a labelled sheet")
     pr.add_argument("sheet")
-    pr.add_argument("--key", help="key file (default: <sheet>.key.csv)")
+    pr.add_argument("--key", help="key file (default: <key-dir>/<sheet name>.key.csv)")
+    pr.add_argument("--key-dir", default="work/labelling-keys")
     pr.set_defaults(func=cmd_precision)
 
     ru = sub.add_parser("rules", help="list detection rules")
