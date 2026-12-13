@@ -163,9 +163,25 @@ def looks_like_prose(value: str) -> bool:
     return any(_PROSE_WORD.fullmatch(t) and t not in _NOT_PROSE for t in _TOKEN_SPLIT.split(value))
 
 
-_CONFIG_KEY = re.compile(r"^\s*(?:-\s+)?[\w.\-/]+\s*[:=]?\s*")
+# English function words. Config directives (bind, ssl, crt, ciphers, alg, kid, groups) are not in this list.
+STOPWORDS = {"the", "a", "an", "to", "from", "we", "our", "us", "you", "your", "is", "are", "was", "were", "be", "been",
+             "of", "and", "or", "but", "for", "with", "instead", "than", "then", "this", "that", "these", "those", "it",
+             "its", "please", "do", "not", "don't", "use", "used", "using", "should", "must", "will", "can", "would",
+             "could", "prefer", "preferred", "recommended", "moved", "migrate", "migrated", "deprecated", "keys", "only"}
+WINDOW_TOKENS = 4
 
 
-def config_value(line: str) -> str:
-    """The value part of an unquoted config line (`key: value`, `Key value`, `key = value`)."""
-    return _CONFIG_KEY.sub("", line, count=1).rstrip(" ;")
+def prose_around(line: str, start: int, end: int) -> bool:
+    """For an unquoted config value: is the match sitting inside a sentence?
+
+    Looks only at the 4 whitespace-separated tokens on each side of the matched token and counts
+    English function words. Two or more = prose ("we moved from ssh-rsa to ed25519").
+    `bind :443 ssl crt /etc/x.pem ciphers ECDHE-...` and `{alg: RS256, kid: main}` have none.
+    """
+    tok_start = len(line[:start]) - len(line[:start].split()[-1]) if line[:start] and not line[:start][-1].isspace() else start
+    rest = line[end:]
+    tok_end = end + (len(rest) - len(rest.lstrip()) if not rest or rest[0].isspace() else len(rest.split()[0]))
+    before = line[:tok_start].split()[-WINDOW_TOKENS:]
+    after = line[tok_end:].split()[:WINDOW_TOKENS]
+    hits = sum(1 for t in before + after if t.strip(".,;:!?'\"()[]{}").lower() in STOPWORDS)
+    return hits >= 2
