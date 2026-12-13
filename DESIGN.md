@@ -1,7 +1,7 @@
 # qready: design
 
-Status: design only, nothing built yet. Written 2026-12-13.
-Working name: **qready**.
+Status: written 2026-12-13. v0.1 built 2026-12-14 (see "Build notes" at the end).
+Name: **qready**. Licence: MIT. Angle: effort triage + measured precision. v1 = source code only, no endpoints.
 
 Legend: **[V]** = verified on 2026-12-13 at the URL given. **[I]** = inferred, not checked. **[M]** = measured by us (command run, result recorded).
 
@@ -258,3 +258,67 @@ Precision (the headline number):
 1. **Angle**: effort triage + measured precision, not "first to scan N repos" (that claim is no longer true).
 2. **Endpoints in or out of v1?** Recommended: out (pqcscan and Quantum Scan already do it; Python `ssl` is weak there).
 3. **Name** (working name `qready`) and **licence** (Apache-2.0 or MIT).
+
+---
+
+## 12. Build notes (v0.1, 2026-12-14)
+
+Calls made while building, where this design was silent or had to bend. [M] = measured by a command run during the build.
+
+### Scope actually built
+- Built: `qready scan`, `qready study`, `qready sample`, `qready precision`, `qready rules`; detectors for all v1 languages,
+  config, key material and manifests; triage; effort tier; score; CBOM 1.6, SARIF 2.1.0, Markdown, CSV and a findings JSON.
+- Not done (on purpose, per the 2026-12-13 brief): the 50-repo run, the 5-repo pilot (age, certbot, dex, nginx, pyjwt) and the
+  `v0.1-frozen-model` tag. **The effort weights and score constants are therefore NOT tuned or frozen yet.** Do the pilot and the tag
+  before the study.
+- Not done: GitHub Action, `qready cert`, loading a CBOM into the CBOMkit viewer (needs Docker).
+- Demo only on pyjwt and markupsafe (section "Demo numbers").
+
+### Decisions
+1. **Statuses**: only `shor-broken`, `legacy-weak`, `pq-ready` are emitted. No rule flags AES/SHA-2/SHA-3, so `weakened` and `pq-safe`
+   from section 3 are not used. The inventory is "what needs action" plus PQ credit.
+2. **RSA < 2048** keys keep status `shor-broken` with `weak_key=true`; they count in the legacy penalty.
+3. **Role** has a third value, `unclear` (both or neither keyword sets near the line). Only `security` legacy findings count toward effort.
+   Asymmetric primitives are always `security`.
+4. **What feeds the tier** (section 5.3 did not say): first-party `shor-broken` sites plus first-party `legacy-weak` sites with role `security`.
+5. **Score constants** (section 5.4 gave the shape only): exposure = min(60, 15*log2(1+points)), legacy = min(25, 5*sites),
+   pq_credit = min(15, 5*sites). First guesses.
+6. **Python AST matches references, not only calls**: `isinstance(k, RSAPrivateKey)` and type hints count as RSA use. Rules can opt into
+   `call_only` (used for `ssl.SSLContext`, after the pyjwt demo flagged a type hint). Decision-site grouping absorbs repeat counts.
+7. **Python strings**: string rules (JWT names, TLS suites, SSH names) run on Python source with comments and docstrings blanked.
+8. **Agility**: `delegated` only comes from rules marked so (Python `ssl.create_default_context()`/`SSLContext()`, Go `tls.Config{}` literals).
+   `configurable` = config file, or a config-ish word on the line (`config`, `settings`, `getenv`, ...). Otherwise `hard-coded`.
+9. **Dedupe**: one finding per (file, line, algorithm).
+10. **Dependencies** are CBOM library components only. I dropped a "PQ-capable library" flag because it would have been unverified claims.
+11. **Negative fixtures**: besides hand-written near-misses, every positive fixture is commented out at test time and must give zero findings.
+    That gives each rule a negative without keeping two copies in sync.
+12. **SHA-1 test certificate** is made with the `openssl` CLI: cryptography 51.0.1 raises `UnsupportedAlgorithm` when asked to sign with SHA-1 [M].
+13. **Docs files** (`.md`, `.rst`, `.txt` other than requirements) are not scanned, so CHANGELOG mentions never count.
+14. **Function names** outside Python come from a backward regex scan for a function header. Heuristic; `<module>` when nothing matches.
+15. **SARIF levels**: first-party `legacy-weak` + `security` = error; first-party `shor-broken` = warning; everything else = note.
+16. **Labelling sheet** shows the claimed algorithm (needed to judge it) and hides owner/role/agility/persistence (kept in `*.key.csv`).
+
+### Mutation ledger [M] (break one thing, run the suite, restore)
+| # | Mutation | Suite result |
+|---|---|---|
+| M1 | Delete rule `go-ecdsa` | 2 failed |
+| M2 | Remove `vendor` from vendored dirs | 2 failed |
+| M3 | Disable `//` comment stripping | 15 failed |
+| M4 | Ignore `usedforsecurity=False` | 1 failed |
+| M5 | Stop blanking Python docstrings | 2 failed |
+| M6 | Persisted weight +3 -> +2 | 1 failed |
+| M7 | Drop `\b` before `rsa.` in `go-rsa` | **0 failed (survived)**; fixed by adding `myrsa.PublicKey{}` near-miss, then 2 failed |
+| M8 | Drop `call_only` from the Python TLS rule | 2 failed |
+
+### Demo numbers [M] (qready 0.1.0, 2026-12-14)
+- jpadilla/pyjwt @ `0d231bfe088fc9af9a102ad04533daa50cbb2ac5`: 278 findings (99 first-party, 179 test), 32 decision sites,
+  126.0 points, tier XL, score 35. pyjwt is a JWT library: RSA/ECC there is by design (rule 5 in section 7 keeps such repos out of the study).
+- pallets/markupsafe @ `4e111271b1494995708a9e878a10829b5e10c7ba`: 0 findings, score 100, tier S. A grep for md5/sha1/rsa/ecdsa/hashlib/cryptography
+  over its .py/.c/.toml files found nothing either.
+- No precision figure exists. `labelling/pilot-pyjwt.csv` (50 rows) is waiting for hand labels.
+
+### Known gaps
+- No PHP, Ruby, Swift. Kotlin shares the Java rules. Go/Java/JS coverage is API-name based and will miss wrapper libraries.
+- Role and persistence keywords are English-word heuristics; expect noise until the labelled sample says how much.
+- The study runner was tested on a local git repo only, not yet against GitHub.
+- Tested on Python 3.14.4 only.
