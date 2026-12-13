@@ -33,9 +33,11 @@
   description: JCA ECDSA signature
 - id: java-sig-legacy
   languages: [java, kotlin]
-  pattern: '\bSignature\.getInstance\s*\(\s*"((SHA1|MD5|MD2)with(RSA|ECDSA)|(SHA\d*)?withDSA|DSA)"'
-  algorithm: SHA1-signature
-  description: JCA SHA-1/MD5 or DSA signature
+  pattern: '\bSignature\.getInstance\s*\(\s*"((SHA1|MD5|MD2)with(?:RSA|ECDSA)|(?:SHA\d*|NONE)?withDSA|DSA)"'
+  algorithm_group: 2
+  algorithm_map: {SHA1: SHA1-signature, MD5: MD5-signature, MD2: MD5-signature}
+  algorithm: DSA
+  description: JCA SHA-1/MD5 signature or any DSA signature
 - id: java-digest-legacy
   languages: [java, kotlin]
   pattern: '\bMessageDigest\.getInstance\s*\(\s*"(MD5|MD2|SHA-?1|SHA)"'

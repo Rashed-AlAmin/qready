@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from pathlib import Path
 
 from ..model import STATUSES, ScanResult
 
@@ -34,7 +35,7 @@ def csv_row(r: ScanResult) -> dict:
 
 def to_json(r: ScanResult) -> dict:
     return {
-        "repo": r.repo, "root": r.root, "commit": r.commit, "scan_date": r.scan_date, "tool_version": r.tool_version,
+        "repo": r.repo, "root": Path(r.root).name, "commit": r.commit, "scan_date": r.scan_date, "tool_version": r.tool_version,
         "files_scanned": r.files_scanned, "skipped": r.skipped, "score": r.score, "score_parts": r.score_parts,
         "effort_points": r.effort_points, "effort_tier": r.effort_tier,
         "decision_sites": [{"file": s.file, "function": s.function, "algorithm": s.algorithm, "status": s.status,

@@ -40,7 +40,7 @@
   languages: [go]
   pattern: '\bx509\.(SHA1WithRSA|MD5WithRSA|MD2WithRSA|DSAWithSHA1|DSAWithSHA256|ECDSAWithSHA1|DSA)\b'
   algorithm_group: 1
-  algorithm_map: {SHA1WithRSA: SHA1-signature, MD5WithRSA: SHA1-signature, MD2WithRSA: SHA1-signature, DSAWithSHA1: DSA, DSAWithSHA256: DSA, ECDSAWithSHA1: SHA1-signature, DSA: DSA}
+  algorithm_map: {SHA1WithRSA: SHA1-signature, MD5WithRSA: MD5-signature, MD2WithRSA: MD5-signature, DSAWithSHA1: DSA, DSAWithSHA256: DSA, ECDSAWithSHA1: SHA1-signature, DSA: DSA}
   interop: true
   description: X.509 legacy signature algorithm (SHA-1/MD5/DSA)
 - id: go-hash-legacy
