@@ -16,6 +16,8 @@ func seal(key, nonce, data []byte) []byte {
 	sum := sha256.Sum256(data)
 	universal := "parsable persist universal"
 	msg := "we moved off RSA"
-	_, _ = universal, msg
+	k := myrsa.PublicKey{}         // a package whose name only ends in "rsa"
+	h := notmd5.New()
+	_, _, _, _ = universal, msg, k, h
 	return gcm.Seal(nil, nonce, append(data, sum[:]...), nil)
 }
