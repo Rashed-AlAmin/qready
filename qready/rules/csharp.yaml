@@ -1,0 +1,30 @@
+- id: cs-rsa
+  languages: [csharp]
+  pattern: '\b(RSA\.Create|RSACryptoServiceProvider|RSACng|RSAOpenSsl)\b'
+  algorithm: RSA
+  description: .NET RSA
+- id: cs-ec
+  languages: [csharp]
+  pattern: '\b(ECDsa\.Create|ECDsaCng|ECDsaOpenSsl|ECDiffieHellman\.Create|ECDiffieHellmanCng)\b'
+  algorithm_group: 1
+  algorithm_prefix_map: {ECDsa: ECDSA, ECDiffieHellman: ECDH}
+  description: .NET ECDSA / ECDH
+- id: cs-legacy
+  languages: [csharp]
+  pattern: '\b(MD5\.Create|MD5\.HashData|MD5CryptoServiceProvider|SHA1\.Create|SHA1\.HashData|SHA1CryptoServiceProvider|SHA1Managed|TripleDES\.Create|TripleDESCryptoServiceProvider|DES\.Create|DSA\.Create)\b'
+  algorithm_group: 1
+  algorithm_prefix_map: {MD5: MD5, SHA1: SHA-1, TripleDES: 3DES, DES: DES, DSA: DSA}
+  description: .NET MD5/SHA-1/3DES/DES/DSA
+- id: cs-jwt-alg
+  languages: [csharp]
+  pattern: '\bSecurityAlgorithms\.(RsaSha\d+|RsaSsaPssSha\d+|EcdsaSha\d+)\b'
+  algorithm_group: 1
+  algorithm_prefix_map: {Rsa: RSA-signature, Ecdsa: ECDSA}
+  interop: true
+  description: .NET token signing algorithm
+- id: cs-pq
+  languages: [csharp]
+  pattern: '\b(MLKem|MLDsa|SlhDsa)\.\w+'
+  algorithm_group: 1
+  algorithm_map: {MLKem: ML-KEM, MLDsa: ML-DSA, SlhDsa: SLH-DSA}
+  description: .NET 10 post-quantum classes

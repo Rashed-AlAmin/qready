@@ -1,0 +1,41 @@
+- id: js-keypair
+  languages: [javascript, typescript]
+  pattern: '\bgenerateKeyPair(Sync)?\s*\(\s*[''"](rsa-pss|rsa|ec|ed25519|ed448|x25519|x448|dsa|dh)[''"]'
+  algorithm_group: 2
+  algorithm_map: {rsa: RSA, rsa-pss: RSA-signature, ec: EC, ed25519: Ed25519, ed448: Ed448, x25519: X25519, x448: X448, dsa: DSA, dh: DH}
+  description: Node crypto key-pair generation
+- id: js-hash-legacy
+  languages: [javascript, typescript]
+  pattern: '\bcreate(Hash|Hmac)\s*\(\s*[''"](md5|sha1|md4)[''"]'
+  algorithm_group: 2
+  algorithm_map: {md5: MD5, md4: MD4, sha1: SHA-1}
+  description: Node crypto MD5/SHA-1
+- id: js-ecdh-dh
+  languages: [javascript, typescript]
+  pattern: '\b(createECDH|createDiffieHellman|createDiffieHellmanGroup|getDiffieHellman)\s*\('
+  algorithm_group: 1
+  algorithm_map: {createECDH: ECDH, createDiffieHellman: DH, createDiffieHellmanGroup: DH, getDiffieHellman: DH}
+  description: Node crypto ECDH / DH
+- id: js-webcrypto
+  languages: [javascript, typescript]
+  pattern: '\bname\s*:\s*[''"](RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP|ECDSA|ECDH|Ed25519|X25519)[''"]'
+  algorithm_group: 1
+  algorithm_map: {RSASSA-PKCS1-v1_5: RSA-signature, RSA-PSS: RSA-signature, RSA-OAEP: RSA, ECDSA: ECDSA, ECDH: ECDH, Ed25519: Ed25519, X25519: X25519}
+  description: WebCrypto algorithm name
+- id: js-cipher-legacy
+  languages: [javascript, typescript]
+  pattern: '\bcreateCipher(iv)?\s*\(\s*[''"](des-ede3-cbc|des-ede3|des-cbc|des|rc4|bf-cbc)[''"]'
+  algorithm_group: 2
+  algorithm_prefix_map: {des-ede3: 3DES, des: DES, rc4: RC4, bf: Blowfish}
+  description: Node crypto legacy cipher
+- id: js-forge-elliptic
+  languages: [javascript, typescript]
+  pattern: '\b(pki\.rsa\.generateKeyPair|new\s+NodeRSA|new\s+(?:EC|ec)\s*\(\s*[''"](?:secp256k1|p256|p384|p521)[''"]|new\s+(?:EdDSA|eddsa)\s*\(\s*[''"]ed25519[''"])'
+  algorithm_group: 1
+  algorithm_prefix_map: {pki.rsa: RSA, new NodeRSA: RSA, new EC: EC, new ec: EC, new EdDSA: Ed25519, new eddsa: Ed25519}
+  description: node-forge, node-rsa or elliptic library
+- id: js-noble-pq
+  languages: [javascript, typescript]
+  pattern: '[''"]@noble/post-quantum[^''"]*[''"]|\b(ml_kem(512|768|1024)|ml_dsa(44|65|87))\b'
+  algorithm: PQ-other
+  description: noble post-quantum library

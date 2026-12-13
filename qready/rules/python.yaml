@@ -1,0 +1,77 @@
+# Python rules use the stdlib AST, not regex.
+# `calls` are dotted names. Imports are resolved first, so `from hashlib import md5; md5()`
+# resolves to hashlib.md5. A rule name matches when it equals the trailing parts of the resolved name.
+# `name(arg)` means: a call to `name` whose first argument is the string `arg` (case-insensitive).
+- id: py-hash-md5
+  languages: [python]
+  calls: [hashlib.md5, "hashlib.new(md5)", hashes.MD5, Hash.MD5.new, Crypto.Hash.MD5]
+  algorithm: MD5
+  description: MD5 hash
+- id: py-hash-sha1
+  languages: [python]
+  calls: [hashlib.sha1, "hashlib.new(sha1)", hashes.SHA1, Hash.SHA1.new, Crypto.Hash.SHA1]
+  algorithm: SHA-1
+  description: SHA-1 hash
+- id: py-rsa-keygen
+  languages: [python]
+  calls: [rsa.generate_private_key, rsa.RSAPrivateKey, rsa.RSAPublicKey, rsa.RSAPublicNumbers, rsa.RSAPrivateNumbers, PublicKey.RSA.generate, PublicKey.RSA.import_key, PublicKey.RSA.importKey, PublicKey.RSA.construct, rsa.newkeys, paramiko.RSAKey]
+  algorithm: RSA
+  description: RSA key generation or RSA key type
+- id: py-rsa-padding
+  languages: [python]
+  calls: [padding.PKCS1v15, padding.PSS, padding.OAEP, Signature.pkcs1_15.new, Signature.pss.new, Cipher.PKCS1_OAEP.new, Cipher.PKCS1_v1_5.new]
+  algorithm: RSA
+  description: RSA padding (signature or encryption)
+- id: py-ec-key
+  languages: [python]
+  calls: [ec.generate_private_key, ec.derive_private_key, ec.SECP256R1, ec.SECP384R1, ec.SECP521R1, ec.SECP256K1, ec.EllipticCurvePrivateKey, ec.EllipticCurvePublicKey, ec.EllipticCurvePublicNumbers, PublicKey.ECC.generate, PublicKey.ECC.import_key, paramiko.ECDSAKey]
+  algorithm: EC
+  description: Elliptic-curve key or curve
+- id: py-ecdsa
+  languages: [python]
+  calls: [ec.ECDSA, Signature.DSS.new, ecdsa.SigningKey, ecdsa.VerifyingKey]
+  algorithm: ECDSA
+  description: ECDSA signature
+- id: py-ecdh
+  languages: [python]
+  calls: [ec.ECDH]
+  algorithm: ECDH
+  description: ECDH key agreement
+- id: py-ed25519
+  languages: [python]
+  calls: [ed25519.Ed25519PrivateKey, ed25519.Ed25519PublicKey, ed448.Ed448PrivateKey, ed448.Ed448PublicKey, nacl.signing.SigningKey, nacl.signing.VerifyKey, paramiko.Ed25519Key]
+  algorithm: EdDSA
+  description: EdDSA (Ed25519/Ed448) signature key
+- id: py-x25519
+  languages: [python]
+  calls: [x25519.X25519PrivateKey, x25519.X25519PublicKey, x448.X448PrivateKey, x448.X448PublicKey, nacl.public.PrivateKey, nacl.public.Box]
+  algorithm: X25519
+  description: X25519/X448 key agreement
+- id: py-dh
+  languages: [python]
+  calls: [dh.generate_parameters, dh.DHParameterNumbers, dh.DHPrivateKey]
+  algorithm: DH
+  description: Finite-field Diffie-Hellman
+- id: py-dsa
+  languages: [python]
+  calls: [dsa.generate_private_key, dsa.generate_parameters, PublicKey.DSA.generate, paramiko.DSSKey]
+  algorithm: DSA
+  description: DSA signature key
+- id: py-legacy-cipher
+  languages: [python]
+  calls: [algorithms.TripleDES, algorithms.ARC4, algorithms.Blowfish, Cipher.DES3.new, Cipher.DES.new, Cipher.ARC4.new, Cipher.Blowfish.new]
+  algorithm_from_call: {TripleDES: 3DES, DES3: 3DES, DES: DES, ARC4: RC4, Blowfish: Blowfish}
+  algorithm: 3DES
+  description: Legacy symmetric cipher (3DES, DES, RC4, Blowfish)
+- id: py-tls-default
+  languages: [python]
+  calls: [ssl.create_default_context, ssl.SSLContext]
+  algorithm: TLS-library-default
+  agility: delegated
+  interop: true
+  description: TLS context with library-default key exchange (fix = upgrade the TLS library)
+- id: py-oqs
+  languages: [python]
+  calls: [oqs.KeyEncapsulation, oqs.Signature]
+  algorithm: PQ-other
+  description: liboqs post-quantum KEM or signature

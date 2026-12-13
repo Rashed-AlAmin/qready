@@ -1,0 +1,62 @@
+# Java and Kotlin share the JCA API names.
+- id: java-rsa
+  languages: [java, kotlin]
+  pattern: '\b(KeyPairGenerator|KeyFactory|Cipher)\.getInstance\s*\(\s*"RSA[/"]'
+  algorithm: RSA
+  description: JCA RSA key or cipher
+- id: java-ec
+  languages: [java, kotlin]
+  pattern: '\b(KeyPairGenerator|KeyFactory|KeyAgreement)\.getInstance\s*\(\s*"(EC|ECDH|ECDSA)"'
+  algorithm_group: 2
+  algorithm_map: {EC: EC, ECDH: ECDH, ECDSA: ECDSA}
+  description: JCA elliptic-curve key or agreement
+- id: java-dh
+  languages: [java, kotlin]
+  pattern: '\b(KeyPairGenerator|KeyAgreement|KeyFactory)\.getInstance\s*\(\s*"(DH|DiffieHellman)"'
+  algorithm: DH
+  description: JCA Diffie-Hellman
+- id: java-eddsa-xdh
+  languages: [java, kotlin]
+  pattern: '\.getInstance\s*\(\s*"(Ed25519|Ed448|EdDSA|X25519|X448|XDH)"'
+  algorithm_group: 1
+  algorithm_map: {Ed25519: Ed25519, Ed448: Ed448, EdDSA: EdDSA, X25519: X25519, X448: X448, XDH: X25519}
+  description: JCA EdDSA or XDH
+- id: java-sig-rsa
+  languages: [java, kotlin]
+  pattern: '\bSignature\.getInstance\s*\(\s*"(SHA(224|256|384|512)with(RSA|RSA/PSS|RSAandMGF1)|RSASSA-PSS)"'
+  algorithm: RSA-signature
+  description: JCA RSA signature
+- id: java-sig-ecdsa
+  languages: [java, kotlin]
+  pattern: '\bSignature\.getInstance\s*\(\s*"SHA(224|256|384|512)withECDSA"'
+  algorithm: ECDSA
+  description: JCA ECDSA signature
+- id: java-sig-legacy
+  languages: [java, kotlin]
+  pattern: '\bSignature\.getInstance\s*\(\s*"((SHA1|MD5|MD2)with(RSA|ECDSA)|(SHA\d*)?withDSA|DSA)"'
+  algorithm: SHA1-signature
+  description: JCA SHA-1/MD5 or DSA signature
+- id: java-digest-legacy
+  languages: [java, kotlin]
+  pattern: '\bMessageDigest\.getInstance\s*\(\s*"(MD5|MD2|SHA-?1|SHA)"'
+  algorithm_group: 1
+  algorithm_map: {MD5: MD5, MD2: MD5, SHA-1: SHA-1, SHA1: SHA-1, SHA: SHA-1}
+  description: JCA MD5/SHA-1 digest
+- id: java-cipher-legacy
+  languages: [java, kotlin]
+  pattern: '\bCipher\.getInstance\s*\(\s*"(DESede|TripleDES|DES|RC4|ARCFOUR|Blowfish)[/"]'
+  algorithm_group: 1
+  algorithm_map: {DESede: 3DES, TripleDES: 3DES, DES: DES, RC4: RC4, ARCFOUR: RC4, Blowfish: Blowfish}
+  description: JCA legacy cipher
+- id: java-bouncycastle
+  languages: [java, kotlin]
+  pattern: '\b(RSAKeyPairGenerator|RSAEngine|RSADigestSigner|ECKeyPairGenerator|ECDSASigner|Ed25519Signer|Ed25519KeyPairGenerator|X25519Agreement)\b'
+  algorithm_group: 1
+  algorithm_map: {RSAKeyPairGenerator: RSA, RSAEngine: RSA, RSADigestSigner: RSA-signature, ECKeyPairGenerator: EC, ECDSASigner: ECDSA, Ed25519Signer: Ed25519, Ed25519KeyPairGenerator: Ed25519, X25519Agreement: X25519}
+  description: BouncyCastle lightweight API
+- id: java-pq
+  languages: [java, kotlin]
+  pattern: '\.getInstance\s*\(\s*"(ML-KEM|ML-DSA|SLH-DSA|Kyber|Dilithium|SPHINCSPlus)'
+  algorithm_group: 1
+  algorithm_map: {ML-KEM: ML-KEM, Kyber: ML-KEM, ML-DSA: ML-DSA, Dilithium: ML-DSA, SLH-DSA: SLH-DSA, SPHINCSPlus: SLH-DSA}
+  description: JCA post-quantum algorithm

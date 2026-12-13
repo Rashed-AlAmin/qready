@@ -1,0 +1,100 @@
+- id: go-rsa
+  languages: [go]
+  pattern: '\brsa\.(GenerateKey|GenerateMultiPrimeKey|SignPKCS1v15|SignPSS|VerifyPKCS1v15|VerifyPSS|EncryptPKCS1v15|EncryptOAEP|DecryptPKCS1v15|DecryptOAEP|PublicKey|PrivateKey)\b'
+  algorithm: RSA
+  description: crypto/rsa call or key type
+- id: go-ecdsa
+  languages: [go]
+  pattern: '\becdsa\.(GenerateKey|Sign|SignASN1|Verify|VerifyASN1|PublicKey|PrivateKey)\b'
+  algorithm: ECDSA
+  description: crypto/ecdsa call or key type
+- id: go-elliptic-curve
+  languages: [go]
+  pattern: '\belliptic\.P(224|256|384|521)\s*\('
+  algorithm: EC
+  description: crypto/elliptic NIST curve
+- id: go-ecdh
+  languages: [go]
+  pattern: '\becdh\.(P256|P384|P521|X25519)\s*\('
+  algorithm_group: 1
+  algorithm_map: {P256: ECDH, P384: ECDH, P521: ECDH, X25519: X25519}
+  description: crypto/ecdh key agreement
+- id: go-ed25519
+  languages: [go]
+  pattern: '\bed25519\.(GenerateKey|Sign|Verify|NewKeyFromSeed|PublicKey|PrivateKey)\b'
+  algorithm: Ed25519
+  description: crypto/ed25519
+- id: go-curve25519
+  languages: [go]
+  pattern: '\bcurve25519\.(X25519|ScalarMult|ScalarBaseMult)\b'
+  algorithm: X25519
+  description: x/crypto/curve25519
+- id: go-x509-sigalg
+  languages: [go]
+  pattern: '\bx509\.(SHA256WithRSA|SHA384WithRSA|SHA512WithRSA|SHA256WithRSAPSS|SHA384WithRSAPSS|SHA512WithRSAPSS|ECDSAWithSHA256|ECDSAWithSHA384|ECDSAWithSHA512|PureEd25519|RSA|ECDSA|Ed25519)\b'
+  algorithm_group: 1
+  algorithm_map: {SHA256WithRSA: RSA-signature, SHA384WithRSA: RSA-signature, SHA512WithRSA: RSA-signature, SHA256WithRSAPSS: RSA-signature, SHA384WithRSAPSS: RSA-signature, SHA512WithRSAPSS: RSA-signature, ECDSAWithSHA256: ECDSA, ECDSAWithSHA384: ECDSA, ECDSAWithSHA512: ECDSA, PureEd25519: Ed25519, RSA: RSA, ECDSA: ECDSA, Ed25519: Ed25519}
+  interop: true
+  description: X.509 certificate signature or public-key algorithm
+- id: go-x509-legacy-sigalg
+  languages: [go]
+  pattern: '\bx509\.(SHA1WithRSA|MD5WithRSA|MD2WithRSA|DSAWithSHA1|DSAWithSHA256|ECDSAWithSHA1|DSA)\b'
+  algorithm_group: 1
+  algorithm_map: {SHA1WithRSA: SHA1-signature, MD5WithRSA: SHA1-signature, MD2WithRSA: SHA1-signature, DSAWithSHA1: DSA, DSAWithSHA256: DSA, ECDSAWithSHA1: SHA1-signature, DSA: DSA}
+  interop: true
+  description: X.509 legacy signature algorithm (SHA-1/MD5/DSA)
+- id: go-hash-legacy
+  languages: [go]
+  pattern: '\b(md5|sha1)\.(New|Sum)\s*\('
+  algorithm_group: 1
+  algorithm_map: {md5: MD5, sha1: SHA-1}
+  description: crypto/md5 or crypto/sha1
+- id: go-legacy-cipher
+  languages: [go]
+  pattern: '\b(des\.NewTripleDESCipher|des\.NewCipher|rc4\.NewCipher|blowfish\.NewCipher)\s*\('
+  algorithm_group: 1
+  algorithm_map: {des.NewTripleDESCipher: 3DES, des.NewCipher: DES, rc4.NewCipher: RC4, blowfish.NewCipher: Blowfish}
+  description: 3DES, DES, RC4 or Blowfish cipher
+- id: go-dsa
+  languages: [go]
+  pattern: '\bdsa\.(GenerateKey|GenerateParameters|Sign|Verify)\s*\('
+  algorithm: DSA
+  description: crypto/dsa
+- id: go-tls-default
+  languages: [go]
+  pattern: '(?:&|=\s*|\(\s*|,\s*|return\s+|\[\]\s*)tls\.Config\s*\{'
+  algorithm: TLS-library-default
+  agility: delegated
+  interop: true
+  description: tls.Config; key exchange comes from the Go runtime default unless CurvePreferences is set
+- id: go-tls-classical-curve
+  languages: [go]
+  pattern: '\btls\.(CurveP256|CurveP384|CurveP521|X25519)\b'
+  algorithm: TLS-classical-kex
+  interop: true
+  description: Explicit classical TLS key-exchange group
+- id: go-tls-pq-curve
+  languages: [go]
+  pattern: '\btls\.(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024)\b'
+  algorithm: X25519MLKEM768
+  interop: true
+  description: Hybrid post-quantum TLS key-exchange group
+- id: go-ssh-keyalgo
+  languages: [go]
+  pattern: '\bssh\.(KeyAlgoRSA\w*|KeyAlgoECDSA\w*|KeyAlgoED25519|KeyAlgoDSA|SigAlgoRSA\w*|InsecureAlgoDSA)\b'
+  algorithm_group: 1
+  algorithm_prefix_map: {KeyAlgoRSA: RSA, SigAlgoRSA: RSA, KeyAlgoECDSA: ECDSA, KeyAlgoED25519: Ed25519, KeyAlgoDSA: DSA, InsecureAlgoDSA: DSA}
+  interop: true
+  description: x/crypto/ssh key algorithm
+- id: go-jwt-signing-method
+  languages: [go]
+  pattern: '\bSigningMethod(RS|PS|ES)(256|384|512)\b|\bSigningMethodEdDSA\b'
+  algorithm_group: 1
+  algorithm_map: {RS: RSA-signature, PS: RSA-signature, ES: ECDSA, "": EdDSA}
+  interop: true
+  description: golang-jwt asymmetric signing method
+- id: go-mlkem
+  languages: [go]
+  pattern: '\bmlkem\.(GenerateKey768|GenerateKey1024|NewEncapsulationKey768|NewEncapsulationKey1024|NewDecapsulationKey768|NewDecapsulationKey1024)\b'
+  algorithm: ML-KEM
+  description: crypto/mlkem (Go 1.24+)

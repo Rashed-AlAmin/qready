@@ -1,0 +1,46 @@
+# C and C++: OpenSSL and libsodium.
+- id: c-openssl-rsa
+  languages: [c, cpp]
+  pattern: '\b(RSA_new|RSA_generate_key(_ex)?|RSA_sign|RSA_verify|RSA_public_encrypt|RSA_private_decrypt|PEM_read_bio_RSAPrivateKey|EVP_PKEY_get1_RSA|EVP_PKEY_assign_RSA|EVP_PKEY_CTX_set_rsa_keygen_bits)\s*\('
+  algorithm: RSA
+  description: OpenSSL RSA API
+- id: c-openssl-pkey-id
+  languages: [c, cpp]
+  pattern: '\bEVP_PKEY_(RSA_PSS|RSA|EC|ED25519|ED448|X25519|X448|DHX|DH|DSA)\b'
+  algorithm_group: 1
+  algorithm_map: {RSA: RSA, RSA_PSS: RSA-signature, EC: EC, ED25519: Ed25519, ED448: Ed448, X25519: X25519, X448: X448, DH: DH, DHX: DH, DSA: DSA}
+  description: OpenSSL EVP key type id
+- id: c-openssl-ec
+  languages: [c, cpp]
+  pattern: '\b(EC_KEY_new_by_curve_name|EC_KEY_generate_key|ECDSA_sign|ECDSA_verify|ECDSA_do_sign|ECDSA_do_verify|ECDH_compute_key|EC_GROUP_new_by_curve_name)\s*\('
+  algorithm: EC
+  description: OpenSSL EC API
+- id: c-openssl-curve-nid
+  languages: [c, cpp]
+  pattern: '\bNID_(X9_62_prime256v1|secp384r1|secp521r1|secp256k1)\b'
+  algorithm: EC
+  description: OpenSSL curve id
+- id: c-openssl-dh-dsa
+  languages: [c, cpp]
+  pattern: '\b(DH_new|DH_generate_key|DH_compute_key|DSA_new|DSA_generate_key|DSA_sign|DSA_verify)\s*\('
+  algorithm_group: 1
+  algorithm_prefix_map: {DH_: DH, DSA_: DSA}
+  description: OpenSSL DH or DSA API
+- id: c-openssl-hash-legacy
+  languages: [c, cpp]
+  pattern: '\b(MD5_Init|MD5|EVP_md5|SHA1_Init|SHA1|EVP_sha1)\s*\('
+  algorithm_group: 1
+  algorithm_prefix_map: {MD5: MD5, EVP_md5: MD5, SHA1: SHA-1, EVP_sha1: SHA-1}
+  description: OpenSSL MD5/SHA-1
+- id: c-openssl-cipher-legacy
+  languages: [c, cpp]
+  pattern: '\b(EVP_des_ede3\w*|EVP_des_\w+|DES_ede3_cbc_encrypt|DES_ecb_encrypt|EVP_rc4|RC4_set_key|EVP_bf_\w+)\s*\('
+  algorithm_group: 1
+  algorithm_prefix_map: {EVP_des_ede3: 3DES, DES_ede3: 3DES, EVP_des_: DES, DES_ecb: DES, EVP_rc4: RC4, RC4_: RC4, EVP_bf_: Blowfish}
+  description: OpenSSL legacy cipher
+- id: c-libsodium
+  languages: [c, cpp]
+  pattern: '\b(crypto_sign\w*|crypto_box\w*|crypto_scalarmult\w*|crypto_kx_\w+)\s*\('
+  algorithm_group: 1
+  algorithm_prefix_map: {crypto_sign: Ed25519, crypto_box: X25519, crypto_scalarmult: X25519, crypto_kx_: X25519}
+  description: libsodium public-key API (Ed25519 / X25519)

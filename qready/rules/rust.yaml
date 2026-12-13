@@ -1,0 +1,34 @@
+- id: rust-rsa
+  languages: [rust]
+  pattern: '\b(RsaPrivateKey|RsaPublicKey|Pkcs1v15Sign|Pkcs1v15Encrypt)\b|\brsa::(Oaep|pss|pkcs1v15)\b'
+  algorithm: RSA
+  description: RustCrypto rsa crate
+- id: rust-ec
+  languages: [rust]
+  pattern: '\b(p256|p384|p521|k256)::(ecdsa|ecdh|SecretKey|PublicKey|NistP256|NistP384|Secp256k1)\b'
+  algorithm: EC
+  description: RustCrypto elliptic-curve crates
+- id: rust-ring
+  languages: [rust]
+  pattern: '\b(?:signature|agreement)::(ECDSA_P\d+_\w+|RSA_\w+|ED25519|X25519|ECDH_P256|ECDH_P384)\b'
+  algorithm_group: 1
+  algorithm_prefix_map: {ECDSA: ECDSA, RSA: RSA-signature, ED25519: Ed25519, X25519: X25519, ECDH: ECDH}
+  description: ring signature/agreement algorithm
+- id: rust-dalek
+  languages: [rust]
+  pattern: '\b(ed25519_dalek|x25519_dalek)::'
+  algorithm_group: 1
+  algorithm_map: {ed25519_dalek: Ed25519, x25519_dalek: X25519}
+  description: dalek Ed25519 / X25519 crates
+- id: rust-hash-legacy
+  languages: [rust]
+  pattern: '\b(md5::compute|Md5::new|Sha1::new|sha1::Sha1|md5::Md5)\b'
+  algorithm_group: 1
+  algorithm_prefix_map: {md5: MD5, Md5: MD5, Sha1: SHA-1, sha1: SHA-1}
+  description: md5 / sha1 crates
+- id: rust-pq
+  languages: [rust]
+  pattern: '\b(ml_kem|pqcrypto_kyber|pqcrypto_mlkem|pqcrypto_dilithium|ml_dsa|slh_dsa|oqs)::'
+  algorithm_group: 1
+  algorithm_map: {ml_kem: ML-KEM, pqcrypto_kyber: ML-KEM, pqcrypto_mlkem: ML-KEM, pqcrypto_dilithium: ML-DSA, ml_dsa: ML-DSA, slh_dsa: SLH-DSA, oqs: PQ-other}
+  description: Rust post-quantum crates
