@@ -61,6 +61,8 @@ def scan_text(text: str, rel: str, language: str, rules, kind: str) -> list[Find
         clean = resolve_go_aliases(clean)
     elif language in ("java", "kotlin"):
         clean = resolve_java_constants(clean)
+    elif language in ("javascript", "typescript"):
+        clean = resolve_js_constants(clean)
     return _regex_findings(clean, lines, rel, language, [r for r in rules if r.pattern is not None and not r.calls], kind)
 
 
@@ -119,6 +121,19 @@ def resolve_java_constants(clean: str) -> str:
         return clean
     pat = re.compile(r"(\.getInstance\s*\(\s*)([A-Za-z_]\w*)(\s*[,)])")
     return pat.sub(lambda m: f'{m.group(1)}"{consts[m.group(2)]}"{m.group(3)}' if m.group(2) in consts else m.group(0), clean)
+
+
+JS_CONST = re.compile(r"""\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*string\s*)?=\s*(['"`])([^'"`\n]*)\2""")
+JS_CALLS = r"(?:generateKeyPair(?:Sync)?|createHash|createHmac|createSign|createVerify|createCipheriv|createCipher|createECDH)"
+
+
+def resolve_js_constants(clean: str) -> str:
+    """`const ALG = 'rsa'` then `generateKeyPairSync(ALG, ...)` -> `generateKeyPairSync('rsa', ...)` (same file only)."""
+    consts = {m.group(1): m.group(3) for m in JS_CONST.finditer(clean)}
+    if not consts:
+        return clean
+    pat = re.compile(r"(\b" + JS_CALLS + r"\s*\(\s*)([A-Za-z_$][\w$]*)(\s*[,)])")
+    return pat.sub(lambda m: f"{m.group(1)}'{consts[m.group(2)]}'{m.group(3)}" if m.group(2) in consts else m.group(0), clean)
 
 
 # ---------------------------------------------------------------- Python (AST)

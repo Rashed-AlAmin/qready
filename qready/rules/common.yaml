@@ -3,14 +3,14 @@
 - id: jwt-alg-rsa
   languages: [all]
   value_check: true
-  pattern: '[''"`](RS|PS)(256|384|512)[''"`]'
+  pattern: '[''"`]\s*(RS|PS)(256|384|512)\s*[''"`]'
   algorithm: RSA-signature
   interop: true
   description: JWT/JOSE RSA signature algorithm name in a string
 - id: jwt-alg-ec
   languages: [all]
   value_check: true
-  pattern: '[''"`](ES(256K?|384|512)|EdDSA)[''"`]'
+  pattern: '[''"`]\s*(ES(256K?|384|512)|EdDSA)\s*[''"`]'
   algorithm_group: 1
   algorithm_prefix_map: {ES: ECDSA, EdDSA: EdDSA}
   interop: true
@@ -23,6 +23,13 @@
   algorithm_map: {RS: RSA-signature, PS: RSA-signature, ES: ECDSA}
   interop: true
   description: JWT signing algorithm set in config
+- id: config-key-algorithm
+  languages: [config]
+  value_check: true
+  pattern: '\b(?:algorithm|keyAlgorithm|key_algorithm|key-algorithm|keyType|key_type|key-type|kty|privateKeyAlgorithm)\b["'']?\s*[:=]\s*["'']?(RSA|ECDSA|EC|Ed25519|Ed448|EdDSA|DSA)(?![\w-])'
+  algorithm_group: 1
+  algorithm_map: {RSA: RSA, ECDSA: ECDSA, EC: EC, Ed25519: Ed25519, Ed448: Ed448, EdDSA: EdDSA, DSA: DSA}
+  description: Key algorithm set in config (e.g. cert-manager privateKey.algorithm, JWK kty)
 - id: tls-classical-suite
   languages: [all]
   value_check: true
