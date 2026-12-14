@@ -65,6 +65,6 @@ def to_markdown(r: ScanResult, top: int = 10) -> str:
             "NIST SP 800-131A Rev. 2 (Mar 2019), https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf", ""]
     out += ["## Limits", "",
             "- Pattern and AST matching, not data-flow analysis. A finding means the code names the algorithm, not that the path runs.",
-            "- Precision has not been measured yet for this version. Do not read the counts as exact.",
+            "- Precision is measured only on a 50-finding one-repo pilot so far. Do not read the counts as exact.",
             "- Source code only. Live TLS/SSH endpoints are not scanned.", ""]
     return "\n".join(out)

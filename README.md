@@ -3,7 +3,7 @@
 `qready` scans source code for cryptography that a large quantum computer could break, and tells you
 **how much work it is to move off it**, not just where it is.
 
-Status: v0.1, source code only. The tool's precision has **not** been measured yet (see "How accurate is it?").
+Status: v0.1, source code only. Precision has been measured only on a small one-repo pilot (see "How accurate is it?").
 
 ## What it finds
 
@@ -168,8 +168,33 @@ The same run on [pallets/markupsafe](https://github.com/pallets/markupsafe) (com
 
 ## How accurate is it?
 
-**Not measured yet.** A scanner that reports counts without its own error rate is hard to trust, so qready
-comes with the tooling to measure it:
+**Only a small pilot so far.** A scanner that reports counts without its own error rate is hard to trust, so qready
+comes with the tooling to measure it, and a first pilot has been labelled.
+
+### Pilot result (14 Dec 2026)
+
+50 findings drawn at random (seed 2026) from the 96 first-party findings in
+[jpadilla/pyjwt](https://github.com/jpadilla/pyjwt) at commit `0d231bf`, labelled by one person.
+Labels: [`labelling/pilot-pyjwt.labelled.csv`](labelling/pilot-pyjwt.labelled.csv).
+
+| Measure | Result |
+|---|---|
+| Algorithm right (is the claimed algorithm really used on that line?) | 50 / 50 = 100% (95% Wilson interval 92.9% - 100%) |
+| Role labels | 17 security, 0 non-security, 33 unclear |
+| Tool says "security", labeller decided | 17 / 17 agree (95% Wilson interval 81.6% - 100%); the 33 unclear rows are left out |
+
+How to read this:
+
+- **It is an easy sample.** One repo, one language (Python), and pyjwt is a JWT library: the flagged lines name
+  the algorithm outright (`RSAPrivateKey`, `"ES256"`, `ssh-rsa`). It says little about precision on mixed real-world code.
+- **One labeller.** No second opinion, so labeller error is not measured.
+- **Role precision is not measured yet.** Two thirds of the role labels are "unclear", and none is "non-security".
+  The tool marks every asymmetric finding "security" by design, so this sample cannot show role errors.
+- The interval is the honest number: with 50 rows, 100% observed means "at least about 93%", not "perfect".
+- The headline figure will come from a multi-repo labelled sample (200 findings, several languages) drawn after the
+  repo study.
+
+### How the measurement works
 
 1. `qready sample` picks random first-party findings, stratified by language and status, with 7 lines of code each.
    The sheet shows the claimed algorithm but hides the tool's role/owner verdicts, so the labeller is not nudged.

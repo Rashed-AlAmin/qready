@@ -347,7 +347,9 @@ M14 no go.mod check; M15 no EC dedupe; M16 PQ credit for the Go default.
   126.0 points, tier XL, score 35 (after the review fixes; before them: 278 findings, 99 first-party, 179 test). pyjwt is a JWT library: RSA/ECC there is by design (rule 5 in section 7 keeps such repos out of the study).
 - pallets/markupsafe @ `4e111271b1494995708a9e878a10829b5e10c7ba`: 0 findings, score 100, tier S. A grep for md5/sha1/rsa/ecdsa/hashlib/cryptography
   over its .py/.c/.toml files found nothing either.
-- No precision figure exists. `labelling/pilot-pyjwt.csv` (50 rows) is waiting for hand labels.
+- Pilot labels (2026-12-14, one labeller, `labelling/pilot-pyjwt.labelled.csv`) [M: `qready precision`]: algorithm 50/50 (Wilson 95% 92.9%-100%);
+  role 17 security, 0 non-security, 33 unclear, so role precision is not measured. Easy sample (one repo, one language,
+  JWT library). The precision report first counted "unclear" as disagreement (printed 34%); it now reports unclear rows separately.
 
 ### Known gaps
 - No PHP, Ruby, Swift. Kotlin shares the Java rules. Go/Java/JS coverage is API-name based and will miss wrapper libraries.

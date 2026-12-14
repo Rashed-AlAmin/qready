@@ -20,6 +20,8 @@ Rules of thumb:
 When done, save as CSV (keep the file name) and ask for the precision run. It reports precision overall, per
 language, per status and per rule, each with a 95% Wilson interval.
 
+Status: labelled on 14 Dec 2026, see `pilot-pyjwt.labelled.csv` and the README "How accurate is it?" section.
+
 About this sheet: it is a **pilot**. 50 rows, drawn with seed 2026 from the 96 first-party findings in
 jpadilla/pyjwt at commit `0d231bfe088fc9af9a102ad04533daa50cbb2ac5`. pyjwt is a JWT library, so every
 RSA/ECC hit is there by design. Use the pilot to check that the sheet works and to calibrate your own calls.
