@@ -55,12 +55,19 @@ def compute(sheet_path: str, key_path: str) -> dict:
 
     role_rows = [(k["role"], s["role_label"].strip().lower()) for s, k in rows
                  if s["role_label"].strip().lower() in {"security", "non-security", "unclear"}]
-    tool_sec = [h for t, h in role_rows if t == "security"]
+    # "unclear" is not a verdict: it is counted, but kept out of agreement and precision.
+    decided = [(t, h) for t, h in role_rows if h != "unclear"]
+    tool_sec = [h for t, h in decided if t == "security"]
+    k_sec = sum(1 for h in tool_sec if h == "security")
     role = {
         "n": len(role_rows),
-        "agreement": (sum(1 for t, h in role_rows if t == h) / len(role_rows)) if role_rows else None,
+        "unclear": len(role_rows) - len(decided),
+        "decided": len(decided),
+        "agreement": (sum(1 for t, h in decided if t == h) / len(decided)) if decided else None,
         "security_calls": len(tool_sec),
-        "security_precision": (sum(1 for h in tool_sec if h == "security") / len(tool_sec)) if tool_sec else None,
+        "security_correct": k_sec,
+        "security_precision": (k_sec / len(tool_sec)) if tool_sec else None,
+        "security_ci95": wilson(k_sec, len(tool_sec)) if tool_sec else None,
     }
     return {"total_rows": len(rows), "labelled": len(labelled), "invalid_labels": bad, "algorithm": by, "role": role}
 
@@ -84,9 +91,16 @@ def format_report(res: dict) -> str:
         out += [line(g, s) for g, s in res["algorithm"][dim].items()]
     r = res["role"]
     if r["n"]:
-        out.append(f"Role: {r['n']} rows labelled; tool agrees with you on {r['agreement']:.1%}.")
+        out.append(f"Role: {r['n']} rows labelled: {r['decided']} security/non-security, {r['unclear']} unclear "
+                   "(unclear rows are left out below).")
+        if r["decided"]:
+            out.append(f"  Agreement on decided rows: {r['agreement']:.1%}.")
         if r["security_precision"] is not None:
-            out.append(f"  When the tool says 'security' ({r['security_calls']} rows), you agree {r['security_precision']:.1%}.")
+            lo, hi = r["security_ci95"]
+            out.append(f"  When the tool says 'security': {r['security_correct']}/{r['security_calls']} = "
+                       f"{r['security_precision']:.1%} (95% Wilson CI {lo:.1%} - {hi:.1%}).")
+        if r["unclear"] * 2 > r["n"]:
+            out.append("  Warning: most role labels are 'unclear'; this does not measure role precision yet.")
     else:
         out.append("Role: no rows labelled yet.")
     if res["labelled"] < 30:

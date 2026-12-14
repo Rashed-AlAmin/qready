@@ -117,3 +117,21 @@ def test_precision_cli_finds_key_in_key_dir(tmp_path, capsys):
     sheet, key = _sample(tmp_path, 5)
     assert main(["precision", str(sheet), "--key-dir", str(key.parent)]) == 0
     assert "Rows in sheet: 5" in capsys.readouterr().out
+
+
+def test_role_unclear_is_not_disagreement(tmp_path):
+    sheet, key = _sample(tmp_path, 10)
+    rows = list(csv.DictReader(open(sheet)))
+    for i, r in enumerate(rows):
+        r["algorithm_correct"] = "Y"
+        r["role_label"] = "security" if i < 3 else "unclear"
+    with open(sheet, "w", newline="") as fh:
+        w = csv.DictWriter(fh, SHEET_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    res = compute(str(sheet), str(key))
+    tool_sec_rows = sum(1 for k in csv.DictReader(open(key)) if k["role"] == "security")
+    assert res["role"]["unclear"] == 7 and res["role"]["decided"] == 3
+    assert res["role"]["agreement"] == sum(1 for k in list(csv.DictReader(open(key)))[:3] if k["role"] == "security") / 3
+    assert "most role labels are 'unclear'" in format_report(res)
+    assert tool_sec_rows >= res["role"]["security_calls"]
